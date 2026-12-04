@@ -29,9 +29,9 @@
 require "include/bittorrent.php";
 dbconn(true);
 
-stdhead("Àןכמאהונû");
+loggedinorreturn();
 
-loggedinorreturn;
+stdhead("Àןכמאהונû");
 
 if ($CURUSER['class'] >= UC_MODERATOR)
 
@@ -79,7 +79,7 @@ while ($torrentinfo = mysqli_fetch_array($upperresult))
 	if (strtotime($torrentinfo['added']) > strtotime($lastadded))
 		$lastadded = $torrentinfo['added'];
 
-if ($downloaded > 0)
+if ($downloadedratio > 0)
 {
 $ratio = $uploadedratio / $downloadedratio;
 $ratio = number_format($ratio, 3);
@@ -88,7 +88,7 @@ if ($color)
 $ratio = "<font color=$color>$ratio</font>";
 }
 else
-if ($uploaded > 0)
+if ($uploadedratio > 0)
 $ratio = "Inf.";
 else
 $ratio = "---";

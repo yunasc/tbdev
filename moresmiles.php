@@ -54,7 +54,7 @@ function SmileIT(smile,form,text){
 <h2>Смайлики</h2>
 <tr align="center">
 <?php
-$ctr=0;
+$count=0;
 global $smilies;
 foreach ($smilies as $code => $url) {
    if ($count % 3==0)
@@ -69,5 +69,5 @@ foreach ($smilies as $code => $url) {
 </tr>
 </table>
 <div align="center">
-<a class="altlink_green" href="javascript: window.close()"><?php echo Закрыть; ?></a>
+<a class="altlink_green" href="javascript: window.close()">Закрыть</a>
 </div>

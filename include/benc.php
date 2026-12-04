@@ -69,6 +69,77 @@ function benc_dict($d) {
 	$s .= "e";
 	return $s;
 }
+// Return the byte after a string, and optionally the start of its contents.
+function benc_string_end($data, $offset, &$start = null) {
+    $digits = strspn($data, '0123456789', $offset);
+    $colon = $offset + $digits;
+    if (!$digits || ($data[$colon] ?? '') !== ':')
+        return null;
+    $start = $colon + 1;
+    $length = (int) substr($data, $offset, $digits);
+    if ($length > strlen($data) - $start)
+        return null;
+    return $start + $length;
+}
+
+// Skip a value without materializing its children. Dictionary keys must be strings.
+function benc_value_end($data, $offset) {
+    $tag = $data[$offset] ?? '';
+    if ($tag === 'i') {
+        if (!preg_match('/\Gi(?:0|-?[1-9][0-9]*)e/', $data, $match, 0, $offset))
+            return null;
+        return $offset + strlen($match[0]);
+    }
+    if ($tag !== 'd' && $tag !== 'l')
+        return benc_string_end($data, $offset);
+
+    ++$offset;
+    while (isset($data[$offset]) && $data[$offset] !== 'e') {
+        if ($tag === 'd') {
+            $offset = benc_string_end($data, $offset);
+            if ($offset === null)
+                return null;
+        }
+        $offset = benc_value_end($data, $offset);
+        if ($offset === null)
+            return null;
+    }
+    return isset($data[$offset]) ? $offset + 1 : null;
+}
+
+function benc_torrent_announce($data, $url) {
+    if (($data[0] ?? '') !== 'd')
+        return null;
+    $entries = array();
+    $offset = 1;
+    while (isset($data[$offset]) && $data[$offset] !== 'e') {
+        $valueStart = benc_string_end($data, $offset, $keyStart);
+        if ($valueStart === null)
+            return null;
+        $key = substr($data, $keyStart, $valueStart - $keyStart);
+        $offset = benc_value_end($data, $valueStart);
+        if ($offset === null)
+            return null;
+        // Keep the original bytes, including any noncanonical key order inside info.
+        $entries[$key] = substr($data, $valueStart, $offset - $valueStart);
+    }
+    if (($data[$offset] ?? '') !== 'e' || ($entries['info'][0] ?? '') !== 'd')
+        return null;
+
+    $announce = benc_str($url);
+    $tiers = $entries['announce-list'] ?? '';
+    if (str_starts_with($tiers, 'l') && $tiers !== 'le')
+        $entries['announce-list'] = substr($tiers, 0, -1) . 'l' . $announce . 'ee';
+    else
+        $entries['announce'] = $announce;
+
+    ksort($entries, SORT_STRING);
+    $result = 'd';
+    foreach ($entries as $key => $value)
+        $result .= benc_str((string) $key) . $value;
+    return $result . 'e';
+}
+
 function bdec_file($f, $ms) {
 	$fp = fopen($f, "rb");
 	if (!$fp)

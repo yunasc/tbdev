@@ -1,6 +1,6 @@
 # TBDev Yuna Scatari Edition
 
-Run this version on PHP 8.5 with the existing Windows-1251 application and CP1251 database. Enable `mysqli`, `mbstring`, `iconv`, and `openssl`. Enable `gd` for CAPTCHA and images.
+Run this version on PHP 8.5 with the existing Windows-1251 application and CP1251 database. Enable `mysqli`, `mbstring`, `iconv`, and `openssl`. Enable `gd` with PNG support for CAPTCHA output and JPEG support for the bundled CAPTCHA backgrounds. If no background can be loaded, the challenge is drawn on a plain background.
 
 ## Local setup
 
@@ -20,4 +20,4 @@ python3 tests/legacy_tracker.py prepare --socket /path/to/mysql.sock
 python3 tests/legacy_tracker.py verify --socket /path/to/mysql.sock
 ```
 
-The test writes fixture data. It checks login, the info bytes of old downloads, traffic accounting with three download modes, peer updates and the CP1251 upload and RSS path.
+The test writes fixture data. It checks login, exact info bytes on legacy downloads (including 30,000 files with unsorted info keys), peer updates, traffic accounting in three download modes, CP1251 upload, the RSS link form, site log, uploader list, smiley picker and CAPTCHA images. Use a PHP memory limit of 64 MiB to exercise the large download under a bounded heap. To exercise concurrent passkey initialization, serve the same checkout and database with at least two PHP-FPM workers. The test signs in twice to obtain independent sessions.

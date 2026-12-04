@@ -70,31 +70,21 @@ $name = str_replace(array(',', ';', "\r", "\n"), '', $name);
 
 require_once __DIR__ . '/include/benc.php';
 
-if (strlen($CURUSER['passkey']) != 32) {
-    $CURUSER['passkey'] = bin2hex(random_bytes(16));
-    sql_query("UPDATE users SET passkey=" . sqlesc($CURUSER['passkey'], true) . " WHERE id=" . (int) $CURUSER['id'])
+$passkey = $CURUSER['passkey'];
+if (!preg_match('/\A[0-9a-f]{32}\z/i', $passkey)) {
+    $userId = (int) $CURUSER['id'];
+    sql_query("UPDATE users SET passkey=" . sqlesc(bin2hex(random_bytes(16)), true) .
+              " WHERE id=$userId AND BINARY passkey=" . sqlesc($passkey, true))
         or sqlerr(__FILE__, __LINE__);
+    $res = sql_query("SELECT passkey FROM users WHERE id=$userId") or sqlerr(__FILE__, __LINE__);
+    $passkey = mysqli_fetch_row($res)[0] ?? null;
+    if (!$passkey || !preg_match('/\A[0-9a-f]{32}\z/i', $passkey))
+        stderr($tracker_lang['error'], $tracker_lang['unable_to_read_torrent']);
 }
 
-$dict = bdec(file_get_contents($fn));
-if (($dict['type'] ?? '') !== 'dictionary' || ($dict['value']['info']['type'] ?? '') !== 'dictionary')
+$payload = benc_torrent_announce(file_get_contents($fn), $announce_urls[0] . '?passkey=' . $passkey);
+if ($payload === null)
     stderr($tracker_lang['error'], $tracker_lang['unable_to_read_torrent']);
-
-$entries = $dict['value'];
-$announce = array('type' => 'string', 'value' => $announce_urls[0] . '?passkey=' . $CURUSER['passkey']);
-if (($entries['announce-list']['type'] ?? '') === 'list' && $entries['announce-list']['value']) {
-    $entries['announce-list']['value'][] = array('type' => 'list', 'value' => array($announce));
-    unset($entries['announce-list']['string']);
-} else {
-    $entries['announce'] = $announce;
-}
-ksort($entries, SORT_STRING);
-$payload = 'd';
-foreach ($entries as $key => $entry) {
-    // The info hash is computed over the stored bencoded bytes, not a re-encoding.
-    $payload .= benc_str((string) $key) . ($entry['string'] ?? benc($entry));
-}
-$payload .= 'e';
 
 header ("Expires: Tue, 1 Jan 1980 00:00:00 GMT");
 header ("Last-Modified: ".gmdate("D, d M Y H:i:s")." GMT");

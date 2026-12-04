@@ -5,6 +5,7 @@ See README.md for the prepare/verify sequence. This script writes test data.
 
 import argparse
 import hashlib
+import html
 import http.cookiejar
 import re
 import uuid
@@ -12,6 +13,7 @@ import subprocess
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -69,6 +71,8 @@ def metainfo(tid):
     info = {b"length": 5000, b"name": name, b"piece length": 16384,
             b"pieces": piece_hash, b"private": 1}
     torrent = {b"announce": b"http://legacy.example.invalid/announce.php", b"info": info}
+    if tid == 9002:
+        torrent[b"announce-list"] = []
     if tid == 9003:
         torrent[b"announce-list"] = [[torrent[b"announce"]]]
     return text, torrent, hashlib.sha1(encode(info)).digest()
@@ -139,6 +143,100 @@ def tracker(route, **params):
     return value
 
 
+def login():
+    browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    headers, form = fetch(browser, "/login.php")
+    assert headers.get_content_charset() == "windows-1251"
+    assert "Пользователь:" in form.decode("cp1251")
+    credentials = urllib.parse.urlencode({"username": USERNAME, "password": PASSWORD}, encoding="cp1251")
+    fetch(browser, "/takelogin.php", credentials.encode())
+    return browser
+
+
+def large_download(socket, browser):
+    files = [{b"length": 1, b"path": [f"file-{i:05}.bin".encode()]} for i in range(30000)]
+    # An old torrent may have unsorted info keys. Re-encoding changes its swarm.
+    info = (b"d4:name5:batch5:files" + encode(files) + b"12:piece lengthi32768e6:pieces" +
+            encode(hashlib.sha1(bytes(30000)).digest()) + b"e")
+    expected_hash = hashlib.sha1(info).hexdigest()
+    tid = int(database(socket, f"INSERT INTO torrents (name, filename, info_hash, owner, type, numfiles, category, size) "
+                               f"VALUES ('batch', 'batch.torrent', '{expected_hash}', 1, 'multi', 30000, 1, 30000); "
+                               "SELECT LAST_INSERT_ID()"))
+    torrent = ROOT / "torrents" / f"{tid}.torrent"
+    with torrent.open("xb") as file:
+        file.write(b"d4:info" + info + b"e")
+    headers, body = fetch(browser, f"/download.php?id={tid}")
+    assert headers.get_content_type() == "application/x-bittorrent"
+    spans = {}
+    decoded, end = decode(body, spans=spans)
+    assert end == len(body) and len(decoded[b"info"][b"files"]) == len(files)
+    assert spans[b"info"] == info and hashlib.sha1(spans[b"info"]).hexdigest() == expected_hash
+    assert decoded[b"announce"] == (BASE_URL + "/announce.php?passkey=" + PASSKEY).encode()
+    print("30,000-file legacy download preserved the original info bytes and hash")
+
+
+def concurrent_downloads(socket, browser):
+    # Independent sessions allow PHP workers to overlap for the same account.
+    browsers = (browser, login())
+    database(socket, "UPDATE users SET passkey='' WHERE id=1")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        replies = list(pool.map(lambda client: fetch(client, "/download.php?id=9001"), browsers))
+    stored = database(socket, "SELECT passkey FROM users WHERE id=1")
+    assert re.fullmatch("[0-9a-f]{32}", stored)
+    for headers, body in replies:
+        assert headers.get_content_type() == "application/x-bittorrent"
+        torrent, end = decode(body)
+        assert end == len(body)
+        assert torrent[b"announce"] == (BASE_URL + "/announce.php?passkey=" + stored).encode()
+    print("Both independent downloads carry the passkey stored in the database")
+
+
+def web_pages(socket, browser):
+    numeric_key = "01234567890123456789012345678901"
+    database(socket, f"INSERT INTO users (id, username, passkey, class, status, added, last_access) "
+                     f"VALUES (2, 'fixture_uploader', '{numeric_key}', 3, 'confirmed', NOW(), NOW())")
+    checks = [
+        ("/log.php", "<b>Трекер</b>"),
+        ("/log.php?type=bans", "<b>Баны</b>"),
+        ("/uploaders.php", "fixture_uploader"),
+        ("/moresmiles.php?form=post&text=body", "Закрыть</a>"),
+        ("/getrss.php", 'name="cat[]"'),
+    ]
+    for route, marker in checks:
+        _, body = fetch(browser, route)
+        assert marker in body.decode("cp1251"), route
+
+    for login_mode, feed, categories in (("cookie", "web", []), ("passkey", "web", []),
+                                          ("passkey", "dl", [1, 2])):
+        data = urllib.parse.urlencode({"feed": feed, "login": login_mode, "cat[]": categories}, doseq=True)
+        _, body = fetch(browser, "/getrss.php", data.encode())
+        links = re.findall(r'<a href="([^"]+)"', html.unescape(body.decode("cp1251")))
+        link, = [url for url in links if url.startswith(BASE_URL + "/rss.php")]
+        params = {}
+        if login_mode == "passkey":
+            params["passkey"] = [PASSKEY]
+        if categories:
+            params["cat"] = ["1,2"]
+        if feed == "dl":
+            params["feed"] = ["dl"]
+        assert urllib.parse.parse_qs(urllib.parse.urlsplit(link).query) == params
+        client = browser if login_mode == "cookie" else urllib.request.build_opener()
+        _, rss = fetch(client, link[len(BASE_URL):])
+        assert ET.fromstring(rss).find("channel") is not None
+
+    guest = urllib.request.build_opener()
+    _, rss = fetch(guest, "/rss.php?passkey=" + numeric_key)
+    assert ET.fromstring(rss).find("channel") is not None
+    for route in ("/contactus.php", "/recover.php"):
+        _, page = fetch(guest, route)
+        image = re.search(rb'<img id="captcha" src="(captcha.php\?imagehash=[0-9a-f]{32})"', page)
+        assert image, route
+        headers, png = fetch(guest, "/" + image[1].decode())
+        assert headers.get_content_type() == "image/png" and png.startswith(b"\x89PNG\r\n\x1a\n")
+        assert png.endswith(bytes.fromhex("0000000049454e44ae426082"))
+    print("Authenticated pages, generated RSS links, numeric passkey and both CAPTCHA images passed")
+
+
 def verify(socket):
     assert database(socket, "SELECT @@character_set_database") == "cp1251"
     assert database(socket, "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE "
@@ -146,11 +244,7 @@ def verify(socket):
     assert database(socket, "SELECT uploaded, downloaded FROM users WHERE id=1") == "10000000\t20000000"
     assert database(socket, "SELECT HEX(peer_id), uploaded, downloaded FROM peers ORDER BY torrent").splitlines() == [
         f"{PEER_ID.hex().upper()}\t40\t100"] * 3
-    browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-    headers, login = fetch(browser, "/login.php")
-    assert headers.get_content_charset() == "windows-1251"
-    assert "Пользователь:" in login.decode("cp1251")
-    fetch(browser, "/takelogin.php", urllib.parse.urlencode({"username": USERNAME, "password": PASSWORD}, encoding="cp1251").encode())
+    browser = login()
     assert database(socket, "SELECT COUNT(*) FROM auth_tokens WHERE uid=1") != "0"
 
     uploaded_total, downloaded_total = 10000000, 20000000
@@ -165,10 +259,12 @@ def verify(socket):
         assert end == len(body) and spans[b"info"] == encode(torrent[b"info"])
         assert hashlib.sha1(spans[b"info"]).digest() == info_hash
         announce_url = (BASE_URL + "/announce.php?passkey=" + PASSKEY).encode()
-        if b"announce-list" in torrent:
+        if torrent.get(b"announce-list"):
             assert decoded[b"announce-list"] == torrent[b"announce-list"] + [[announce_url]]
+            assert decoded[b"announce"] == torrent[b"announce"]
         else:
             assert decoded[b"announce"] == announce_url
+            assert decoded.get(b"announce-list") == torrent.get(b"announce-list")
 
         params = dict(passkey=PASSKEY, info_hash=info_hash, peer_id=PEER_ID, port=51413, compact=1)
         def announce(event, uploaded, downloaded, left):
@@ -202,6 +298,9 @@ def verify(socket):
     tracker("announce", **params, event="stopped")
     assert database(socket, f"SELECT COUNT(*) FROM peers WHERE torrent={tid}") == "0"
     upload(socket, browser)
+    large_download(socket, browser)
+    web_pages(socket, browser)
+    concurrent_downloads(socket, browser)
     print("Legacy DB rows, HTTP download, announce/scrape, traffic and CP1251 round trip passed")
 
 

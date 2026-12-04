@@ -29,33 +29,29 @@
 dbconn();
 loggedinorreturn();
 
+$catoptions = '';
 $res = sql_query("SELECT id, name FROM categories ORDER BY name");
 while($cat = mysqli_fetch_assoc($res))
-$catoptions .= "<input type=\"checkbox\" name=\"cat[]\" value=\"$cat[id]\" ".(strpos($CURUSER['notifs'], "[cat$cat[id]]") !== false ? " checked" : "") . "/>$cat[name]<br />";
-$category[$cat['id']] = $cat['name'];
+    $catoptions .= "<input type=\"checkbox\" name=\"cat[]\" value=\"$cat[id]\" ".(strpos($CURUSER['notifs'], "[cat$cat[id]]") !== false ? " checked" : "") . "/>$cat[name]<br />";
 
 stdhead("RSS");
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
-$link = "$DEFAULTBASEURL/rss.php";
-if ($_POST['feed'] == "dl")
-$query[] = "feed=dl";
-if (isset($_POST['cat']))
-$query[] = "cat=".@implode(',', $_POST['cat']);
-else {
-/*stdmsg($tracker_lang['error'],"Вы должны выбрать категорию!");
-stdfoot();
-die();*/
-}
-if ($_POST['login'] == "passkey")
-$query[] = "passkey=$CURUSER[passkey]";
-$queries = @implode("&", $query);
-if ($queries)
-$link .= "?$queries";
+    $link = "$DEFAULTBASEURL/rss.php";
+    $params = array();
+    if (($_POST['feed'] ?? '') === 'dl')
+        $params['feed'] = 'dl';
+    if (!empty($_POST['cat']) && is_array($_POST['cat']))
+        $params['cat'] = implode(',', array_map('intval', $_POST['cat']));
+    if (($_POST['login'] ?? '') === 'passkey')
+        $params['passkey'] = $CURUSER['passkey'];
+    if ($params)
+        $link .= '?' . http_build_query($params, '', '&');
+    $link = htmlspecialchars_uni($link);
 
-stdmsg($tracker_lang['success'], "Используйте этот адрес в вашей программе для чтения RSS: <br /><a href=$link>$link</a>");
-stdfoot();
-die();
+    stdmsg($tracker_lang['success'], "Используйте этот адрес в вашей программе для чтения RSS: <br /><a href=\"$link\">$link</a>");
+    stdfoot();
+    die();
 }
 ?>
 <FORM method="POST" action="getrss.php">
