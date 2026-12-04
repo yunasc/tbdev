@@ -37,9 +37,7 @@ class sasl
 
 	function cram_md5($user, $pass, $challenge)
 	{
-		var_dump($challenge);
 		$chall = base64_decode($challenge);
-		var_dump($chall);
 		return base64_encode(sprintf('%s %s', $user, $this->_hmac_md5($pass, $chall)));
 	}
 

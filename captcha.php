@@ -76,6 +76,11 @@ if(count($ttf_fonts) > 0) {
 	$use_ttf = 0;
 }
 
+if (!function_exists('imagepng')) {
+    http_response_code(503);
+    exit('CAPTCHA requires GD with PNG support.');
+}
+
 // Get backgrounds
 $backgrounds = array();
 if ($handle = @opendir('include/captcha_backs/')) {
@@ -87,53 +92,30 @@ if ($handle = @opendir('include/captcha_backs/')) {
 	closedir($handle);
 }
 
-$notdone = true;
-
-while ($notdone AND !empty($backgrounds)) {
-	$index = mt_rand(0, count($backgrounds) - 1);
-	$background = $backgrounds["$index"];
-	switch(strtolower(file_extension($background))) {
-		case 'jpg':
-		case 'jpe':
-		case 'jpeg':
-			if (!function_exists('imagecreatefromjpeg') OR !$im = imagecreatefromjpeg($background)) {
-				unset($backgrounds["$index"]);
-			} else {
-				$notdone = false;
-			}
-			break;
-		case 'gif':
-			if (!function_exists('imagecreatefromgif') OR !$im = imagecreatefromgif($background)) {
-				unset($backgrounds["$index"]);
-			} else {
-				$notdone = false;
-			}
-			break;
-		case 'png':
-			if (!function_exists('imagecreatefrompng') OR !$im = imagecreatefrompng($background)) {
-				unset($backgrounds["$index"]);
-			} else {
-				$notdone = false;
-			}
-			break;
-	}
-	sort($backgrounds);
+$im = false;
+shuffle($backgrounds);
+foreach ($backgrounds as $background) {
+    switch (strtolower(file_extension($background))) {
+        case 'jpg':
+        case 'jpe':
+        case 'jpeg':
+            $im = function_exists('imagecreatefromjpeg') ? @imagecreatefromjpeg($background) : false;
+            break;
+        case 'gif':
+            $im = function_exists('imagecreatefromgif') ? @imagecreatefromgif($background) : false;
+            break;
+        case 'png':
+            $im = function_exists('imagecreatefrompng') ? @imagecreatefrompng($background) : false;
+            break;
+    }
+    if ($im)
+        break;
 }
 
-if (TIMENOW & 2 && function_exists('imagerotate'))
-	$im = imagerotate($im, 180, 0);
-
-// Check for GD >= 2, create base image
-/*if(gd_version() >= 2) {
-	$im = imagecreatetruecolor($img_width, $img_height);
-} else {
-	$im = imagecreate($img_width, $img_height);
-}*/
-
-// No GD support, die.
-if(!$im) {
-	die("No GD support.");
-}
+if (!$im)
+    $im = imagecreatetruecolor($img_width, $img_height);
+elseif ((TIMENOW & 2) && function_exists('imagerotate'))
+    $im = imagerotate($im, 180, 0) ?: $im;
 
 // Fill the background with white
 $bg_color = imagecolorallocate($im, 255, 255, 255);

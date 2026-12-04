@@ -31,7 +31,7 @@ dbconn();
 
 $passkey = is_string($_GET["passkey"] ?? null) ? $_GET["passkey"] : "";
 if ($passkey) {
-$user = mysqli_fetch_row(sql_query("SELECT COUNT(*) FROM users WHERE passkey = ".sqlesc($passkey)));
+$user = mysqli_fetch_row(sql_query("SELECT COUNT(*) FROM users WHERE passkey = ".sqlesc($passkey, true)));
 if ($user[0] != 1)
 exit();
 } else
