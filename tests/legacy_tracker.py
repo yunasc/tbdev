@@ -1,6 +1,6 @@
 """Integration check for an isolated local database restored from the legacy schema.
 
-See README.md for the prepare/verify sequence. This script writes test data.
+See README.md for the prepare/migrate/verify sequence. This script writes test data.
 """
 
 import argparse
@@ -66,7 +66,7 @@ def decode(data, offset=0, spans=None):
 
 def metainfo(tid):
     text = f"Старая раздача {tid}"
-    name = text.encode("cp1251") + b".bin"
+    name = text.encode("utf-8" if tid == 9002 else "cp1251") + b".bin"
     piece_hash = hashlib.sha1(bytes(range(256)) * 20).digest()
     info = {b"length": 5000, b"name": name, b"piece length": 16384,
             b"pieces": piece_hash, b"private": 1}
@@ -103,6 +103,8 @@ def prepare(socket):
         VALUES (1, '{USERNAME}', '{password_hash}', '{PASSKEY}', 6, 'confirmed',
                 NOW(), NOW(), 10000000, 20000000);
     """)
+    # Older salts and pending confirmation tokens are byte strings.
+    database(socket, "UPDATE users SET secret=X'D1F2E0F00080', editsecret=X'E800FF20' WHERE id=1")
     for tid, (mode, _) in MODES.items():
         title, torrent, info_hash = metainfo(tid)
         (ROOT / "torrents" / f"{tid}.torrent").write_bytes(encode(torrent))
@@ -111,8 +113,9 @@ def prepare(socket):
                                  type, visible, free, seeders, leechers, added, last_action)
             VALUES ({tid}, {legacy_text(title)}, {legacy_text(title + '.torrent')},
                     '{info_hash.hex()}', 1, 1, 5000, 1, 'single', 'yes', '{mode}', 0, 1, NOW(), NOW());
+            UPDATE torrents SET save_as=X'{torrent[b"info"][b"name"].hex()}' WHERE id={tid};
             INSERT INTO files(torrent, filename, size)
-            VALUES ({tid}, {legacy_text(title + '.bin')}, 5000);
+            VALUES ({tid}, X'{torrent[b"info"][b"name"].hex()}', 5000);
             INSERT INTO peers(torrent, peer_id, ip, port, uploaded, downloaded, to_go, userid,
                               passkey, connectable, started, last_action, prev_action)
             VALUES ({tid}, X'{PEER_ID.hex()}', '127.0.0.1', 51413, 40, 100, 4900, 1,
@@ -146,9 +149,9 @@ def tracker(route, **params):
 def login():
     browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     headers, form = fetch(browser, "/login.php")
-    assert headers.get_content_charset() == "windows-1251"
-    assert "Пользователь:" in form.decode("cp1251")
-    credentials = urllib.parse.urlencode({"username": USERNAME, "password": PASSWORD}, encoding="cp1251")
+    assert headers.get_content_charset() == "utf-8"
+    assert "Пользователь:" in form.decode()
+    credentials = urllib.parse.urlencode({"username": USERNAME, "password": PASSWORD})
     fetch(browser, "/takelogin.php", credentials.encode())
     return browser
 
@@ -195,7 +198,10 @@ def web_pages(socket, browser):
     numeric_key = "01234567890123456789012345678901"
     database(socket, f"INSERT INTO users (id, username, passkey, class, status, added, last_access) "
                      f"VALUES (2, 'fixture_uploader', '{numeric_key}', 3, 'confirmed', NOW(), NOW())")
+    database(socket, "INSERT INTO users (username, class, status, added, last_access) "
+                     "VALUES ('Юлия', 0, 'confirmed', NOW(), NOW())")
     checks = [
+        ("/users.php?"+urllib.parse.urlencode({"letter": "ю"}), "Юлия"),
         ("/log.php", "<b>Трекер</b>"),
         ("/log.php?type=bans", "<b>Баны</b>"),
         ("/uploaders.php", "fixture_uploader"),
@@ -204,13 +210,13 @@ def web_pages(socket, browser):
     ]
     for route, marker in checks:
         _, body = fetch(browser, route)
-        assert marker in body.decode("cp1251"), route
+        assert marker in body.decode(), route
 
     for login_mode, feed, categories in (("cookie", "web", []), ("passkey", "web", []),
                                           ("passkey", "dl", [1, 2])):
         data = urllib.parse.urlencode({"feed": feed, "login": login_mode, "cat[]": categories}, doseq=True)
         _, body = fetch(browser, "/getrss.php", data.encode())
-        links = re.findall(r'<a href="([^"]+)"', html.unescape(body.decode("cp1251")))
+        links = re.findall(r'<a href="([^"]+)"', html.unescape(body.decode()))
         link, = [url for url in links if url.startswith(BASE_URL + "/rss.php")]
         params = {}
         if login_mode == "passkey":
@@ -238,13 +244,16 @@ def web_pages(socket, browser):
 
 
 def verify(socket):
-    assert database(socket, "SELECT @@character_set_database") == "cp1251"
+    assert database(socket, "SELECT @@character_set_database") == "utf8mb4"
     assert database(socket, "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE "
-                           "TABLE_SCHEMA=DATABASE() AND TABLE_NAME='peers' AND COLUMN_NAME='peer_id'") == "varchar"
+                           "TABLE_SCHEMA=DATABASE() AND TABLE_NAME='peers' AND COLUMN_NAME='peer_id'") == "varbinary"
     assert database(socket, "SELECT uploaded, downloaded FROM users WHERE id=1") == "10000000\t20000000"
     assert database(socket, "SELECT HEX(peer_id), uploaded, downloaded FROM peers ORDER BY torrent").splitlines() == [
         f"{PEER_ID.hex().upper()}\t40\t100"] * 3
+    assert database(socket, "SELECT HEX(secret), HEX(editsecret) FROM users WHERE id=1") == "D1F2E0F00080\tE800FF20"
+    old_hash = database(socket, "SELECT passhash FROM users WHERE id=1")
     browser = login()
+    assert database(socket, "SELECT passhash FROM users WHERE id=1") != old_hash
     assert database(socket, "SELECT COUNT(*) FROM auth_tokens WHERE uid=1") != "0"
 
     uploaded_total, downloaded_total = 10000000, 20000000
@@ -252,7 +261,10 @@ def verify(socket):
         title, torrent, info_hash = metainfo(tid)
         assert database(socket, f"SELECT name, info_hash FROM torrents WHERE id={tid}") == f"{title}\t{info_hash.hex()}"
         assert database(socket, f"SELECT filename FROM files WHERE torrent={tid}") == title + ".bin"
+        assert database(socket, f"SELECT save_as FROM torrents WHERE id={tid}") == title + ".bin"
         headers, body = fetch(browser, f"/download.php?id={tid}")
+        filename = urllib.parse.quote(title + ".torrent")
+        assert "filename*=UTF-8''" + filename in headers["Content-Disposition"]
         assert headers.get_content_type() == "application/x-bittorrent"
         spans = {}
         decoded, end = decode(body, spans=spans)
@@ -301,22 +313,23 @@ def verify(socket):
     large_download(socket, browser)
     web_pages(socket, browser)
     concurrent_downloads(socket, browser)
-    print("Legacy DB rows, HTTP download, announce/scrape, traffic and CP1251 round trip passed")
+    print("Legacy DB rows, HTTP download, announce/scrape, traffic and utf8mb4 round trip passed")
 
 
 def upload(socket, browser):
     _, form = fetch(browser, "/upload.php")
     token = re.search(rb'<form name="upload".*?name="csrf_token" value="([^"]+)"', form).group(1).decode()
-    name = "Проверка CP1251"
+    name = "Проверка Unicode 🧪"
     legacy_name = "Старое имя.bin".encode("cp1251")
     info = {b"length": 400, b"name": legacy_name, b"piece length": 16384,
             b"pieces": hashlib.sha1(b"z" * 400).digest()}
     torrent = encode({b"announce": b"http://legacy.example.invalid/announce.php", b"info": info})
 
     boundary = uuid.uuid4().hex
-    fields = {"csrf_token": token, "name": name, "descr": name, "type": "1"}
+    description = name + " [img alt=Картина]https://example.invalid/art.png[/img]"
+    fields = {"csrf_token": token, "name": name, "descr": description, "type": "1"}
     body = b"".join(
-        f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode("cp1251")
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
         for key, value in fields.items()
     )
     body += (
@@ -337,9 +350,10 @@ def upload(socket, browser):
     assert decoded[b"info"][b"name"] == legacy_name and decoded[b"info"][b"pieces"] == info[b"pieces"]
     database(socket, f"UPDATE torrents SET visible='yes' WHERE id={int(tid)}")
     headers, rss = fetch(browser, "/rss.php")
-    assert headers.get_content_charset() == "windows-1251"
-    assert name in [node.text for node in ET.fromstring(rss).findall("./channel/item/title")]
-    print("Multipart upload preserved legacy metainfo bytes and displayed a Cyrillic title in RSS")
+    assert headers.get_content_charset() == "utf-8"
+    item, = [item for item in ET.fromstring(rss).findall("./channel/item") if item.findtext("title") == name]
+    assert 'alt="Картина"' in item.findtext("description")
+    print("Multipart upload preserved legacy metainfo bytes and displayed a four-byte Unicode title in RSS")
 
 
 

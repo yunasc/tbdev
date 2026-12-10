@@ -2,7 +2,7 @@
 
 // ####################### SET PHP ENVIRONMENT ###########################
 error_reporting(E_ALL & ~E_NOTICE);
-ini_set('default_charset', 'Windows-1251');
+ini_set('default_charset', 'UTF-8');
 
 $enable_file = dirname(__FILE__) . '/install.enabled';
 $used_file = dirname(__FILE__) . '/install.used';
@@ -11,7 +11,7 @@ if (is_file($used_file) || !is_file($enable_file)) {
     exit('Installer is disabled.');
 }
 if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header('Content-Type: text/html; charset=Windows-1251');
+    header('Content-Type: text/html; charset=UTF-8');
     exit('<form method="post"><button type="submit">Run one-time installation</button></form>');
 }
 if (!@rename($enable_file, $used_file)) {
@@ -24,6 +24,6 @@ require_once('./config.php');
 $total = $db->sdImportFromFile('database.sql');
 
 header('Refresh: 3; url=../signup.php');
-echo "Установка завершена! Выполнено $total запросов к БД!<br />Теперь <font color=\"red\">Вам надо удалить папку install</font>.<br />Сейчас Вас переадресует на страницу регистрации, где Вы после регистрации будете Директором.<script>alert('Не забудьте удалить папку install после установки!');</script>";
+echo "РЈСЃС‚Р°РЅРѕРІРєР° Р·Р°РІРµСЂС€РµРЅР°! Р’С‹РїРѕР»РЅРµРЅРѕ $total Р·Р°РїСЂРѕСЃРѕРІ Рє Р‘Р”!<br />РўРµРїРµСЂСЊ <font color=\"red\">Р’Р°Рј РЅР°РґРѕ СѓРґР°Р»РёС‚СЊ РїР°РїРєСѓ install</font>.<br />РЎРµР№С‡Р°СЃ Р’Р°СЃ РїРµСЂРµР°РґСЂРµСЃСѓРµС‚ РЅР° СЃС‚СЂР°РЅРёС†Сѓ СЂРµРіРёСЃС‚СЂР°С†РёРё, РіРґРµ Р’С‹ РїРѕСЃР»Рµ СЂРµРіРёСЃС‚СЂР°С†РёРё Р±СѓРґРµС‚Рµ Р”РёСЂРµРєС‚РѕСЂРѕРј.<script>alert('РќРµ Р·Р°Р±СѓРґСЊС‚Рµ СѓРґР°Р»РёС‚СЊ РїР°РїРєСѓ install РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё!');</script>";
 
 ?>

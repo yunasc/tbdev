@@ -77,7 +77,7 @@ class smtp
 	* @var string
 	* @access private
 	*/
-	var $_charset = 'Windows-1251';
+	var $_charset = 'UTF-8';
 
 
 	/**

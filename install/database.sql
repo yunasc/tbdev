@@ -1,4 +1,4 @@
-SET NAMES cp1251;
+SET NAMES utf8mb4;
 SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION';
 
 #
@@ -13,7 +13,7 @@ CREATE TABLE `avps` (
   `value_i` int(11) NOT NULL default '0',
   `value_u` int(10) unsigned NOT NULL default '0',
   PRIMARY KEY  (`arg`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `bans` table :
@@ -30,7 +30,7 @@ CREATE TABLE `bans` (
   `last` bigint(11) default NULL,
   PRIMARY KEY  (`id`),
   KEY `first_last` (`first`,`last`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `blocks` table :
@@ -44,7 +44,7 @@ CREATE TABLE `blocks` (
   `blockid` int(10) unsigned NOT NULL default '0',
   PRIMARY KEY  (`id`),
   UNIQUE KEY `userfriend` (`userid`,`blockid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `bonus` table :
@@ -60,7 +60,7 @@ CREATE TABLE `bonus` (
   `type` varchar(10) NOT NULL default 'traffic',
   `quanity` bigint(20) unsigned NOT NULL default '0',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `bookmarks` table :
@@ -73,7 +73,7 @@ CREATE TABLE `bookmarks` (
   `userid` int(10) unsigned NOT NULL default '0',
   `torrentid` int(10) unsigned NOT NULL default '0',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `captcha` table :
@@ -87,7 +87,7 @@ CREATE TABLE `captcha` (
   `dateline` bigint(30) NOT NULL default '0',
   KEY `imagehash` (`imagehash`),
   KEY `dateline` (`dateline`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `categories` table :
@@ -101,7 +101,7 @@ CREATE TABLE `categories` (
   `name` varchar(30) NOT NULL default '',
   `image` varchar(255) NOT NULL default '',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `checkcomm` table :
@@ -115,7 +115,7 @@ CREATE TABLE `checkcomm` (
   `userid` int(11) NOT NULL default '0',
   `torrent` tinyint(4) NOT NULL default '0',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `comments` table :
@@ -136,7 +136,7 @@ CREATE TABLE `comments` (
   PRIMARY KEY  (`id`),
   KEY `user` (`user`),
   KEY `torrent` (`torrent`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `comments_parsed` table :
@@ -149,7 +149,7 @@ CREATE TABLE `comments_parsed` (
   `text_hash` varchar(32) NOT NULL DEFAULT '',
   `text_parsed` text NOT NULL,
   PRIMARY KEY (`cid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `countries` table :
@@ -162,7 +162,7 @@ CREATE TABLE `countries` (
   `name` varchar(50) default NULL,
   `flagpic` varchar(50) default NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `faq` table :
@@ -179,7 +179,7 @@ CREATE TABLE `faq` (
   `categ` int(10) NOT NULL default '0',
   `order` int(10) NOT NULL default '0',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `files` table :
@@ -194,7 +194,7 @@ CREATE TABLE `files` (
   `size` bigint(20) unsigned NOT NULL default '0',
   PRIMARY KEY  (`id`),
   KEY `torrent` (`torrent`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `friends` table :
@@ -208,7 +208,7 @@ CREATE TABLE `friends` (
   `friendid` int(10) unsigned NOT NULL default '0',
   PRIMARY KEY  (`id`),
   UNIQUE KEY `userfriend` (`userid`,`friendid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `indexreleases` table :
@@ -228,7 +228,7 @@ CREATE TABLE `indexreleases` (
   `bottom` text NOT NULL,
   `added` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `invites` table :
@@ -245,7 +245,7 @@ CREATE TABLE `invites` (
   `confirmed` char(3) NOT NULL default 'no',
   PRIMARY KEY  (`id`),
   KEY `inviter` (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `messages` table :
@@ -268,7 +268,7 @@ CREATE TABLE `messages` (
   KEY `receiver` (`receiver`),
   KEY `sender` (`sender`),
   KEY `poster` (`poster`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `news` table :
@@ -284,7 +284,7 @@ CREATE TABLE `news` (
   `subject` text NOT NULL,
   PRIMARY KEY  (`id`),
   KEY `added` (`added`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `notconnectablepmlog` table :
@@ -297,7 +297,7 @@ CREATE TABLE `notconnectablepmlog` (
   `user` int(10) unsigned NOT NULL default '0',
   `date` datetime default NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `orbital_blocks` table :
@@ -324,7 +324,7 @@ CREATE TABLE `orbital_blocks` (
   KEY `title` (`title`),
   KEY `weight` (`weight`),
   KEY `active` (`active`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `peers` table :
@@ -335,7 +335,7 @@ DROP TABLE IF EXISTS `peers`;
 CREATE TABLE `peers` (
   `id` int(10) unsigned NOT NULL auto_increment,
   `torrent` int(10) unsigned NOT NULL default '0',
-  `peer_id` varchar(20) NOT NULL default '',
+  `peer_id` varbinary(20) NOT NULL default '',
   `ip` varchar(64) NOT NULL default '',
   `port` smallint(5) unsigned NOT NULL default '0',
   `uploaded` bigint(20) unsigned NOT NULL default '0',
@@ -359,7 +359,7 @@ CREATE TABLE `peers` (
   KEY `last_action` (`last_action`),
   KEY `connectable` (`connectable`),
   KEY `userid` (`userid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `pollanswers` table :
@@ -376,7 +376,7 @@ CREATE TABLE `pollanswers` (
   KEY `pollid` (`pollid`),
   KEY `selection` (`selection`),
   KEY `userid` (`userid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `polls` table :
@@ -410,7 +410,7 @@ CREATE TABLE `polls` (
   `option19` varchar(40) NOT NULL default '',
   `sort` enum('yes','no') NOT NULL default 'yes',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `ratings` table :
@@ -425,7 +425,7 @@ CREATE TABLE `ratings` (
   `rating` int(1) NOT NULL default '0',
   `added` datetime NOT NULL default '0000-00-00 00:00:00',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `readtorrents` table :
@@ -439,7 +439,7 @@ CREATE TABLE `readtorrents` (
   `torrentid` int(11) NOT NULL default '0',
   PRIMARY KEY  (`id`),
   UNIQUE KEY `read` (`userid`,`torrentid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `sessions` table :
@@ -454,7 +454,7 @@ CREATE TABLE `login_failures` (
   `added` int(10) unsigned NOT NULL,
   KEY `ip_added` (`ip`,`added`),
   KEY `added` (`added`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `auth_tokens`;
 
@@ -466,7 +466,7 @@ CREATE TABLE `auth_tokens` (
   PRIMARY KEY (`token_hash`),
   KEY `uid` (`uid`),
   KEY `expires` (`expires`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `sessions` (
   `sid` varchar(32) NOT NULL default '',
@@ -481,7 +481,7 @@ CREATE TABLE `sessions` (
   KEY `time` (`time`),
   KEY `uid` (`uid`),
   KEY `url` (`url`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `simpaty` table :
@@ -503,7 +503,7 @@ CREATE TABLE `simpaty` (
   KEY `touserid` (`touserid`),
   KEY `fromuserid` (`fromuserid`),
   KEY `fromusername` (`fromusername`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `sitelog` table :
@@ -519,7 +519,7 @@ CREATE TABLE `sitelog` (
   `type` varchar(8) NOT NULL default 'tracker',
   PRIMARY KEY  (`id`),
   KEY `added` (`added`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `snatched` table :
@@ -543,7 +543,7 @@ CREATE TABLE `snatched` (
   `finished` enum('yes','no') NOT NULL default 'no',
   PRIMARY KEY  (`id`),
   KEY `snatch` (`torrent`,`userid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `thanks` table :
@@ -557,7 +557,7 @@ CREATE TABLE `thanks` (
   `userid` int(11) NOT NULL default '0',
   PRIMARY KEY  (`id`),
   UNIQUE KEY `thank` (`torrentid`,`userid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `torrents` table :
@@ -612,7 +612,7 @@ CREATE TABLE `torrents` (
   KEY `visible` (`visible`),
   KEY `category_visible` (`category`,`visible`),
   KEY `vnsi` (`visible`, `not_sticky`, `id`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `torrents_descr` table :
@@ -625,7 +625,7 @@ CREATE TABLE `torrents_descr` (
   `descr_hash` varchar(32) NOT NULL DEFAULT '',
   `descr_parsed` text NOT NULL,
   PRIMARY KEY (`tid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `torrents_scrape` table :
@@ -645,7 +645,7 @@ CREATE TABLE `torrents_scrape` (
   `error` varchar(100) NOT NULL DEFAULT '',
   PRIMARY KEY (`info_hash`,`url`),
   KEY `tid` (`tid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `users` table :
@@ -658,13 +658,13 @@ CREATE TABLE `users` (
   `username` varchar(40) NOT NULL default '',
   `old_password` varchar(40) NOT NULL default '',
   `passhash` varchar(255) NOT NULL default '',
-  `secret` varchar(20) NOT NULL default '',
+  `secret` varbinary(20) NOT NULL default '',
   `email` varchar(80) NOT NULL default '',
   `status` enum('pending','confirmed') NOT NULL default 'pending',
   `added` datetime NOT NULL default '0000-00-00 00:00:00',
   `last_login` datetime NOT NULL default '0000-00-00 00:00:00',
   `last_access` datetime NOT NULL default '0000-00-00 00:00:00',
-  `editsecret` varchar(20) NOT NULL default '',
+  `editsecret` varbinary(20) NOT NULL default '',
   `editsecret_added` int(10) unsigned NOT NULL default '0',
   `privacy` enum('strong','normal','low') NOT NULL default 'normal',
   `theme` varchar(40) NOT NULL default '',
@@ -722,7 +722,7 @@ CREATE TABLE `users` (
   KEY `warned` (`warned`),
   KEY `passkey` (`passkey`),
   KEY `user` (`id`,`status`,`enabled`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Structure for the `users_ban` table :
@@ -736,7 +736,7 @@ CREATE TABLE `users_ban` (
   `disby` int(10) unsigned NOT NULL default '0',
   `reason` text NOT NULL,
   UNIQUE KEY `userid` (`userid`)
-) ENGINE=MyISAM;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 #
 # Data for the `bonus` table  (LIMIT 0,100)
@@ -755,22 +755,22 @@ COMMIT;
 #
 
 INSERT INTO `categories` (`id`, `sort`, `name`, `image`) VALUES
-  (1,10,'Приложения ISO','appzpciso.gif'),
-  (2,20,'Приложения PDA','appzpda.gif'),
-  (3,30,'Приложения AUDIO','appzaudio.gif'),
-  (4,40,'Приложения MISC','appzmisc.gif'),
-  (5,50,'Игры PC','gamespc.gif'),
-  (6,60,'Игры PS2','gamesps2.gif'),
-  (7,70,'Игры X-Box','gamesxbox.gif'),
-  (8,80,'Игры PSP','gamespsp.gif'),
-  (9,90,'Документация','docs.gif'),
-  (10,100,'Музыка','music.gif'),
-  (11,110,'Сериалы','tv.gif'),
-  (12,120,'Аниме','anime.gif'),
-  (13,130,'Фильмы XviD','moviesxvid.gif'),
-  (14,140,'Фильмы HDTV','movieshdtv.gif'),
-  (15,150,'Фильмы DVD','moviesdvd.gif'),
-  (16,160,'Книги','ebooks.gif'),
+  (1,10,'РџСЂРёР»РѕР¶РµРЅРёСЏ ISO','appzpciso.gif'),
+  (2,20,'РџСЂРёР»РѕР¶РµРЅРёСЏ PDA','appzpda.gif'),
+  (3,30,'РџСЂРёР»РѕР¶РµРЅРёСЏ AUDIO','appzaudio.gif'),
+  (4,40,'РџСЂРёР»РѕР¶РµРЅРёСЏ MISC','appzmisc.gif'),
+  (5,50,'РРіСЂС‹ PC','gamespc.gif'),
+  (6,60,'РРіСЂС‹ PS2','gamesps2.gif'),
+  (7,70,'РРіСЂС‹ X-Box','gamesxbox.gif'),
+  (8,80,'РРіСЂС‹ PSP','gamespsp.gif'),
+  (9,90,'Р”РѕРєСѓРјРµРЅС‚Р°С†РёСЏ','docs.gif'),
+  (10,100,'РњСѓР·С‹РєР°','music.gif'),
+  (11,110,'РЎРµСЂРёР°Р»С‹','tv.gif'),
+  (12,120,'РђРЅРёРјРµ','anime.gif'),
+  (13,130,'Р¤РёР»СЊРјС‹ XviD','moviesxvid.gif'),
+  (14,140,'Р¤РёР»СЊРјС‹ HDTV','movieshdtv.gif'),
+  (15,150,'Р¤РёР»СЊРјС‹ DVD','moviesdvd.gif'),
+  (16,160,'РљРЅРёРіРё','ebooks.gif'),
   (17,170,'XXX','xxx.gif');
 
 COMMIT;
@@ -780,106 +780,106 @@ COMMIT;
 #
 
 INSERT INTO `countries` (`id`, `name`, `flagpic`) VALUES
-  (87, 'Антигуа и Барбуда', 'antiguabarbuda.gif'),
-  (33, 'Белиз', 'belize.gif'),
-  (59, 'Буркина Фасо', 'burkinafaso.gif'),
-  (10, 'Дания', 'denmark.gif'),
-  (91, 'Сенегал', 'senegal.gif'),
-  (76, 'Тринидад и Тобаго', 'trinidadandtobago.gif'),
-  (20, 'Австралия', 'australia.gif'),
-  (36, 'Австрия', 'austria.gif'),
-  (27, 'Албания', 'albania.gif'),
-  (34, 'Алжир', 'algeria.gif'),
-  (12, 'Великобритания', 'uk.gif'),
-  (35, 'Ангола', 'angola.gif'),
-  (66, 'Андорра', 'andorra.gif'),
-  (19, 'Аргентина', 'argentina.gif'),
-  (53, 'Афганистан', 'afghanistan.gif'),
-  (80, 'Багамы', 'bahamas.gif'),
-  (83, 'Барбадос', 'barbados.gif'),
-  (16, 'Бельгия', 'belgium.gif'),
-  (84, 'Бангладеш', 'bangladesh.gif'),
-  (101, 'Болгария', 'bulgaria.gif'),
-  (65, 'Босния и Герцеговина', 'bosniaherzegovina.gif'),
-  (18, 'Бразилия', 'brazil.gif'),
-  (74, 'Вануату', 'vanuatu.gif'),
-  (72, 'Венгрия', 'hungary.gif'),
-  (71, 'Венесуэла', 'venezuela.gif'),
-  (75, 'Вьетнам', 'vietnam.gif'),
-  (7, 'Германия', 'germany.gif'),
-  (77, 'Гондурас', 'honduras.gif'),
-  (32, 'Гонконг', 'hongkong.gif'),
-  (41, 'Греция', 'greece.gif'),
-  (42, 'Гватемала', 'guatemala.gif'),
-  (40, 'Доминиканская Республика', 'dominicanrep.gif'),
-  (100, 'Египет', 'egypt.gif'),
-  (43, 'Израиль', 'israel.gif'),
-  (26, 'Индия', 'india.gif'),
-  (13, 'Ирландия', 'ireland.gif'),
-  (61, 'Исландия', 'iceland.gif'),
-  (102, 'Исла де Муерто', 'jollyroger.gif'),
-  (22, 'Испания', 'spain.gif'),
-  (9, 'Италия', 'italy.gif'),
-  (82, 'Камбоджа', 'cambodia.gif'),
-  (5, 'Канада', 'canada.gif'),
-  (78, 'Кыргызстан', 'kyrgyzstan.gif'),
-  (57, 'Кирибати', 'kiribati.gif'),
-  (8, 'Китай', 'china.gif'),
-  (52, 'Конго', 'congo.gif'),
-  (96, 'Колумбия', 'colombia.gif'),
-  (99, 'Коста-Рика', 'costarica.gif'),
-  (51, 'Куба', 'cuba.gif'),
-  (85, 'Лаос', 'laos.gif'),
-  (98, 'Латвия', 'latvia.gif'),
-  (97, 'Ливан', 'lebanon.gif'),
-  (67, 'Литва', 'lithuania.gif'),
-  (31, 'Люксембург', 'luxembourg.gif'),
-  (68, 'Македония', 'macedonia.gif'),
-  (39, 'Малайзия', 'malaysia.gif'),
-  (24, 'Мексика', 'mexico.gif'),
-  (62, 'Науру', 'nauru.gif'),
-  (60, 'Нигерия', 'nigeria.gif'),
-  (69, 'Нидерландские Антиллы', 'nethantilles.gif'),
-  (15, 'Нидерланды', 'netherlands.gif'),
-  (21, 'Новая Зеландия', 'newzealand.gif'),
-  (11, 'Норвегия', 'norway.gif'),
-  (44, 'Пакистан', 'pakistan.gif'),
-  (88, 'Парагвай', 'paraguay.gif'),
-  (81, 'Перу', 'peru.gif'),
-  (14, 'Польша', 'poland.gif'),
-  (23, 'Португалия', 'portugal.gif'),
-  (49, 'Пуэрто-Рико', 'puertorico.gif'),
-  (3, 'Россия', 'russia.gif'),
-  (73, 'Румыния', 'romania.gif'),
-  (93, 'Северная Корея', 'northkorea.gif'),
-  (47, 'Сейшельские Острова', 'seychelles.gif'),
-  (46, 'Сербия', 'serbia.gif'),
-  (25, 'Сингапур', 'singapore.gif'),
-  (63, 'Словакия', 'slovenia.gif'),
-  (90, 'СССР', 'ussr.gif'),
-  (2, 'США', 'usa.gif'),
-  (48, 'Тайвань', 'taiwan.gif'),
-  (89, 'Таиланд', 'thailand.gif'),
-  (92, 'Того', 'togo.gif'),
-  (64, 'Туркменистан', 'turkmenistan.gif'),
-  (54, 'Турция', 'turkey.gif'),
-  (55, 'Узбекистан', 'uzbekistan.gif'),
-  (70, 'Украина', 'ukraine.gif'),
-  (86, 'Уругвай', 'uruguay.gif'),
-  (58, 'Филиппины', 'philippines.gif'),
-  (4, 'Финляндия', 'finland.gif'),
-  (6, 'Франция', 'france.gif'),
-  (94, 'Хорватия', 'croatia.gif'),
-  (45, 'Чехия', 'czechrep.gif'),
-  (50, 'Чили', 'chile.gif'),
-  (56, 'Швейцария', 'switzerland.gif'),
-  (1, 'Швеция', 'sweden.gif'),
-  (79, 'Эквадор', 'ecuador.gif'),
-  (95, 'Эстония', 'estonia.gif'),
-  (37, 'Югославия', 'yugoslavia.gif'),
-  (28, 'ЮАР', 'southafrica.gif'),
-  (29, 'Южная Корея', 'southkorea.gif'),
-  (103, 'Молдова', 'moldova.gif');
+  (87, 'РђРЅС‚РёРіСѓР° Рё Р‘Р°СЂР±СѓРґР°', 'antiguabarbuda.gif'),
+  (33, 'Р‘РµР»РёР·', 'belize.gif'),
+  (59, 'Р‘СѓСЂРєРёРЅР° Р¤Р°СЃРѕ', 'burkinafaso.gif'),
+  (10, 'Р”Р°РЅРёСЏ', 'denmark.gif'),
+  (91, 'РЎРµРЅРµРіР°Р»', 'senegal.gif'),
+  (76, 'РўСЂРёРЅРёРґР°Рґ Рё РўРѕР±Р°РіРѕ', 'trinidadandtobago.gif'),
+  (20, 'РђРІСЃС‚СЂР°Р»РёСЏ', 'australia.gif'),
+  (36, 'РђРІСЃС‚СЂРёСЏ', 'austria.gif'),
+  (27, 'РђР»Р±Р°РЅРёСЏ', 'albania.gif'),
+  (34, 'РђР»Р¶РёСЂ', 'algeria.gif'),
+  (12, 'Р’РµР»РёРєРѕР±СЂРёС‚Р°РЅРёСЏ', 'uk.gif'),
+  (35, 'РђРЅРіРѕР»Р°', 'angola.gif'),
+  (66, 'РђРЅРґРѕСЂСЂР°', 'andorra.gif'),
+  (19, 'РђСЂРіРµРЅС‚РёРЅР°', 'argentina.gif'),
+  (53, 'РђС„РіР°РЅРёСЃС‚Р°РЅ', 'afghanistan.gif'),
+  (80, 'Р‘Р°РіР°РјС‹', 'bahamas.gif'),
+  (83, 'Р‘Р°СЂР±Р°РґРѕСЃ', 'barbados.gif'),
+  (16, 'Р‘РµР»СЊРіРёСЏ', 'belgium.gif'),
+  (84, 'Р‘Р°РЅРіР»Р°РґРµС€', 'bangladesh.gif'),
+  (101, 'Р‘РѕР»РіР°СЂРёСЏ', 'bulgaria.gif'),
+  (65, 'Р‘РѕСЃРЅРёСЏ Рё Р“РµСЂС†РµРіРѕРІРёРЅР°', 'bosniaherzegovina.gif'),
+  (18, 'Р‘СЂР°Р·РёР»РёСЏ', 'brazil.gif'),
+  (74, 'Р’Р°РЅСѓР°С‚Сѓ', 'vanuatu.gif'),
+  (72, 'Р’РµРЅРіСЂРёСЏ', 'hungary.gif'),
+  (71, 'Р’РµРЅРµСЃСѓСЌР»Р°', 'venezuela.gif'),
+  (75, 'Р’СЊРµС‚РЅР°Рј', 'vietnam.gif'),
+  (7, 'Р“РµСЂРјР°РЅРёСЏ', 'germany.gif'),
+  (77, 'Р“РѕРЅРґСѓСЂР°СЃ', 'honduras.gif'),
+  (32, 'Р“РѕРЅРєРѕРЅРі', 'hongkong.gif'),
+  (41, 'Р“СЂРµС†РёСЏ', 'greece.gif'),
+  (42, 'Р“РІР°С‚РµРјР°Р»Р°', 'guatemala.gif'),
+  (40, 'Р”РѕРјРёРЅРёРєР°РЅСЃРєР°СЏ Р РµСЃРїСѓР±Р»РёРєР°', 'dominicanrep.gif'),
+  (100, 'Р•РіРёРїРµС‚', 'egypt.gif'),
+  (43, 'РР·СЂР°РёР»СЊ', 'israel.gif'),
+  (26, 'РРЅРґРёСЏ', 'india.gif'),
+  (13, 'РСЂР»Р°РЅРґРёСЏ', 'ireland.gif'),
+  (61, 'РСЃР»Р°РЅРґРёСЏ', 'iceland.gif'),
+  (102, 'РСЃР»Р° РґРµ РњСѓРµСЂС‚Рѕ', 'jollyroger.gif'),
+  (22, 'РСЃРїР°РЅРёСЏ', 'spain.gif'),
+  (9, 'РС‚Р°Р»РёСЏ', 'italy.gif'),
+  (82, 'РљР°РјР±РѕРґР¶Р°', 'cambodia.gif'),
+  (5, 'РљР°РЅР°РґР°', 'canada.gif'),
+  (78, 'РљС‹СЂРіС‹Р·СЃС‚Р°РЅ', 'kyrgyzstan.gif'),
+  (57, 'РљРёСЂРёР±Р°С‚Рё', 'kiribati.gif'),
+  (8, 'РљРёС‚Р°Р№', 'china.gif'),
+  (52, 'РљРѕРЅРіРѕ', 'congo.gif'),
+  (96, 'РљРѕР»СѓРјР±РёСЏ', 'colombia.gif'),
+  (99, 'РљРѕСЃС‚Р°-Р РёРєР°', 'costarica.gif'),
+  (51, 'РљСѓР±Р°', 'cuba.gif'),
+  (85, 'Р›Р°РѕСЃ', 'laos.gif'),
+  (98, 'Р›Р°С‚РІРёСЏ', 'latvia.gif'),
+  (97, 'Р›РёРІР°РЅ', 'lebanon.gif'),
+  (67, 'Р›РёС‚РІР°', 'lithuania.gif'),
+  (31, 'Р›СЋРєСЃРµРјР±СѓСЂРі', 'luxembourg.gif'),
+  (68, 'РњР°РєРµРґРѕРЅРёСЏ', 'macedonia.gif'),
+  (39, 'РњР°Р»Р°Р№Р·РёСЏ', 'malaysia.gif'),
+  (24, 'РњРµРєСЃРёРєР°', 'mexico.gif'),
+  (62, 'РќР°СѓСЂСѓ', 'nauru.gif'),
+  (60, 'РќРёРіРµСЂРёСЏ', 'nigeria.gif'),
+  (69, 'РќРёРґРµСЂР»Р°РЅРґСЃРєРёРµ РђРЅС‚РёР»Р»С‹', 'nethantilles.gif'),
+  (15, 'РќРёРґРµСЂР»Р°РЅРґС‹', 'netherlands.gif'),
+  (21, 'РќРѕРІР°СЏ Р—РµР»Р°РЅРґРёСЏ', 'newzealand.gif'),
+  (11, 'РќРѕСЂРІРµРіРёСЏ', 'norway.gif'),
+  (44, 'РџР°РєРёСЃС‚Р°РЅ', 'pakistan.gif'),
+  (88, 'РџР°СЂР°РіРІР°Р№', 'paraguay.gif'),
+  (81, 'РџРµСЂСѓ', 'peru.gif'),
+  (14, 'РџРѕР»СЊС€Р°', 'poland.gif'),
+  (23, 'РџРѕСЂС‚СѓРіР°Р»РёСЏ', 'portugal.gif'),
+  (49, 'РџСѓСЌСЂС‚Рѕ-Р РёРєРѕ', 'puertorico.gif'),
+  (3, 'Р РѕСЃСЃРёСЏ', 'russia.gif'),
+  (73, 'Р СѓРјС‹РЅРёСЏ', 'romania.gif'),
+  (93, 'РЎРµРІРµСЂРЅР°СЏ РљРѕСЂРµСЏ', 'northkorea.gif'),
+  (47, 'РЎРµР№С€РµР»СЊСЃРєРёРµ РћСЃС‚СЂРѕРІР°', 'seychelles.gif'),
+  (46, 'РЎРµСЂР±РёСЏ', 'serbia.gif'),
+  (25, 'РЎРёРЅРіР°РїСѓСЂ', 'singapore.gif'),
+  (63, 'РЎР»РѕРІР°РєРёСЏ', 'slovenia.gif'),
+  (90, 'РЎРЎРЎР ', 'ussr.gif'),
+  (2, 'РЎРЁРђ', 'usa.gif'),
+  (48, 'РўР°Р№РІР°РЅСЊ', 'taiwan.gif'),
+  (89, 'РўР°РёР»Р°РЅРґ', 'thailand.gif'),
+  (92, 'РўРѕРіРѕ', 'togo.gif'),
+  (64, 'РўСѓСЂРєРјРµРЅРёСЃС‚Р°РЅ', 'turkmenistan.gif'),
+  (54, 'РўСѓСЂС†РёСЏ', 'turkey.gif'),
+  (55, 'РЈР·Р±РµРєРёСЃС‚Р°РЅ', 'uzbekistan.gif'),
+  (70, 'РЈРєСЂР°РёРЅР°', 'ukraine.gif'),
+  (86, 'РЈСЂСѓРіРІР°Р№', 'uruguay.gif'),
+  (58, 'Р¤РёР»РёРїРїРёРЅС‹', 'philippines.gif'),
+  (4, 'Р¤РёРЅР»СЏРЅРґРёСЏ', 'finland.gif'),
+  (6, 'Р¤СЂР°РЅС†РёСЏ', 'france.gif'),
+  (94, 'РҐРѕСЂРІР°С‚РёСЏ', 'croatia.gif'),
+  (45, 'Р§РµС…РёСЏ', 'czechrep.gif'),
+  (50, 'Р§РёР»Рё', 'chile.gif'),
+  (56, 'РЁРІРµР№С†Р°СЂРёСЏ', 'switzerland.gif'),
+  (1, 'РЁРІРµС†РёСЏ', 'sweden.gif'),
+  (79, 'Р­РєРІР°РґРѕСЂ', 'ecuador.gif'),
+  (95, 'Р­СЃС‚РѕРЅРёСЏ', 'estonia.gif'),
+  (37, 'Р®РіРѕСЃР»Р°РІРёСЏ', 'yugoslavia.gif'),
+  (28, 'Р®РђР ', 'southafrica.gif'),
+  (29, 'Р®Р¶РЅР°СЏ РљРѕСЂРµСЏ', 'southkorea.gif'),
+  (103, 'РњРѕР»РґРѕРІР°', 'moldova.gif');
 
 COMMIT;
 
@@ -888,15 +888,15 @@ COMMIT;
 #
 
 INSERT INTO `countries` (`id`, `name`, `flagpic`) VALUES
-  (38, 'Самоа', 'westernsamoa.gif'),
-  (30, 'Ямайка', 'jamaica.gif'),
-  (17, 'Япония', 'japan.gif'),
-  (104, 'Беларусь', 'belarus.gif'),
-  (105, 'Казахстан', 'kazakhstan.gif'),
-  (106, 'Таджикистан', 'tajikistan.gif'),
-  (107, 'Грузия', 'georgia.gif'),
-  (108, 'Армения', 'armenia.gif'),
-  (109, 'Азербайджан', 'azerbaijan.gif');
+  (38, 'РЎР°РјРѕР°', 'westernsamoa.gif'),
+  (30, 'РЇРјР°Р№РєР°', 'jamaica.gif'),
+  (17, 'РЇРїРѕРЅРёСЏ', 'japan.gif'),
+  (104, 'Р‘РµР»Р°СЂСѓСЃСЊ', 'belarus.gif'),
+  (105, 'РљР°Р·Р°С…СЃС‚Р°РЅ', 'kazakhstan.gif'),
+  (106, 'РўР°РґР¶РёРєРёСЃС‚Р°РЅ', 'tajikistan.gif'),
+  (107, 'Р“СЂСѓР·РёСЏ', 'georgia.gif'),
+  (108, 'РђСЂРјРµРЅРёСЏ', 'armenia.gif'),
+  (109, 'РђР·РµСЂР±Р°Р№РґР¶Р°РЅ', 'azerbaijan.gif');
 
 COMMIT;
 
@@ -905,18 +905,18 @@ COMMIT;
 #
 
 INSERT INTO `faq` (`id`, `type`, `question`, `answer`, `flag`, `categ`, `order`) VALUES
-  (1,'categ','О сайте','',1,0,1),
+  (1,'categ','Рћ СЃР°Р№С‚Рµ','',1,0,1),
   (2,'categ','User information','',1,0,2),
-  (3,'categ','Статистика','',1,0,3),
-  (4,'categ','Заливка','',1,0,4),
-  (5,'categ','Закачка','',1,0,5),
+  (3,'categ','РЎС‚Р°С‚РёСЃС‚РёРєР°','',1,0,3),
+  (4,'categ','Р—Р°Р»РёРІРєР°','',1,0,4),
+  (5,'categ','Р—Р°РєР°С‡РєР°','',1,0,5),
   (6,'categ','How can I improve my download speed?','',1,0,6),
   (7,'categ','My ISP uses a transparent proxy. What should I do?','',1,0,7),
   (8,'categ','Why can''t I connect? Is the site blocking me?','',1,0,8),
   (9,'categ','What if I can''t find the answer to my problem here?','',1,0,9),
-  (10,'item','Что такое торрент (bittorrent)? Как скачивать файлы?','Check out <a class=altlink href=\"http://www.btfaq.com/\">Brian''s BitTorrent FAQ and Guide</a>',1,1,1),
-  (11,'item','На что расходуются деньги от пожертвований?','Мы хотим приобрести выделенный сервер для комфортных и очень быстрых раздач. На данный момент деньги идут на оплату хостинга.',1,1,2),
-  (12,'item','Где я могу скачать исходники этого движка?','Вы можете взять их на <a href=\"http://bit-torrent.kiev.ua/\" class=altlink_white>Проект TBDev</a>. Имейте ввиду: мы не осуществляем тех поддержку любого рода, поэтому не присылайте нам пожалуйста баги. Если оно работает - великолепно, если нет - очень плохо. Используйте их только на свой страх и риск.',1,1,3),
+  (10,'item','Р§С‚Рѕ С‚Р°РєРѕРµ С‚РѕСЂСЂРµРЅС‚ (bittorrent)? РљР°Рє СЃРєР°С‡РёРІР°С‚СЊ С„Р°Р№Р»С‹?','Check out <a class=altlink href=\"http://www.btfaq.com/\">Brian''s BitTorrent FAQ and Guide</a>',1,1,1),
+  (11,'item','РќР° С‡С‚Рѕ СЂР°СЃС…РѕРґСѓСЋС‚СЃСЏ РґРµРЅСЊРіРё РѕС‚ РїРѕР¶РµСЂС‚РІРѕРІР°РЅРёР№?','РњС‹ С…РѕС‚РёРј РїСЂРёРѕР±СЂРµСЃС‚Рё РІС‹РґРµР»РµРЅРЅС‹Р№ СЃРµСЂРІРµСЂ РґР»СЏ РєРѕРјС„РѕСЂС‚РЅС‹С… Рё РѕС‡РµРЅСЊ Р±С‹СЃС‚СЂС‹С… СЂР°Р·РґР°С‡. РќР° РґР°РЅРЅС‹Р№ РјРѕРјРµРЅС‚ РґРµРЅСЊРіРё РёРґСѓС‚ РЅР° РѕРїР»Р°С‚Сѓ С…РѕСЃС‚РёРЅРіР°.',1,1,2),
+  (12,'item','Р“РґРµ СЏ РјРѕРіСѓ СЃРєР°С‡Р°С‚СЊ РёСЃС…РѕРґРЅРёРєРё СЌС‚РѕРіРѕ РґРІРёР¶РєР°?','Р’С‹ РјРѕР¶РµС‚Рµ РІР·СЏС‚СЊ РёС… РЅР° <a href=\"http://bit-torrent.kiev.ua/\" class=altlink_white>РџСЂРѕРµРєС‚ TBDev</a>. РРјРµР№С‚Рµ РІРІРёРґСѓ: РјС‹ РЅРµ РѕСЃСѓС‰РµСЃС‚РІР»СЏРµРј С‚РµС… РїРѕРґРґРµСЂР¶РєСѓ Р»СЋР±РѕРіРѕ СЂРѕРґР°, РїРѕСЌС‚РѕРјСѓ РЅРµ РїСЂРёСЃС‹Р»Р°Р№С‚Рµ РЅР°Рј РїРѕР¶Р°Р»СѓР№СЃС‚Р° Р±Р°РіРё. Р•СЃР»Рё РѕРЅРѕ СЂР°Р±РѕС‚Р°РµС‚ - РІРµР»РёРєРѕР»РµРїРЅРѕ, РµСЃР»Рё РЅРµС‚ - РѕС‡РµРЅСЊ РїР»РѕС…Рѕ. РСЃРїРѕР»СЊР·СѓР№С‚Рµ РёС… С‚РѕР»СЊРєРѕ РЅР° СЃРІРѕР№ СЃС‚СЂР°С… Рё СЂРёСЃРє.',1,1,3),
   (13,'item','I registered an account but did not receive the confirmation e-mail!','You can use <a class=altlink href=delacct.php>this form</a> to delete the account so you can re-register.\r\nNote though that if you didn''t receive the email the first time it will probably not\r\nsucceed the second time either so you should really try another email address.',1,2,1),
   (14,'item','I''ve lost my user name or password! Can you send it to me?','Please use <a class=altlink href=recover.php>this form</a> to have the login details mailed back to you.',1,2,2),
   (15,'item','Can you rename my account?','We do not rename accounts. Please create a new one. (Use <a href=delacct.php class=altlink>this form</a> to\r\ndelete your present account.)',1,2,3),
@@ -973,7 +973,7 @@ INSERT INTO `faq` (`id`, `type`, `question`, `answer`, `flag`, `categ`, `order`)
   (68,'item','Why do i get a \"Unknown Passkey\" error? ','You will get this error, firstly if you are not registered on our tracker, or if you havent downloaded the torrent to use from our webpage, when you were logged in. In this case, just register or log in and redownload the torrent.\r\n\r\nThere is a chance to get this error also, at the first time you download anything as a new user, or at the first download after you reset your passkey. The reason is simply that the tracker reviews the changes in the passkeys every few minutes and not instantly. For that reason just leave the torrent running for a few minutes, and you will get eventually an OK message from the tracker.',1,5,14),
   (69,'item','When do i need to reset my passkey? ','<ul><li> If your passkey has been leeched and other user(s) uses it to download torrents using your account. In this case, you will see torrents stated in your account that you are not leeching or seeding .</li>\r\n<li> When your clients hangs up or your connection is terminated without pressing the stop button of your client. In this case, in your account you will see that you are still leeching/seeding the torrents even that your client has been closed. Normally these \"ghost peers\" will be cleaned automatically within 30 minutes, but if you want to resume your downloads and the tracker denied that due to the fact that you \"already are downloading the same torrents - Connection limit error\" then you should reset your passkey and redownload the torrent, then resume it. </li></ul>',1,5,15),
   (70,'item','What is DHT and Why must i turn it off?','DHT must be disabled in your client, DHT can cause your stats to be recorded incorrectly and could be seen as cheating also disable PEX (peer exchange) Anyone using this will be banned for cheating the system. Check your snatchlist regularly to ensure stats are being recorded correctly, allow 30mins for the tracker to update your stats. ',1,5,15),
-  (71,'item','Recommended Clients','<b>Cross-Platform:</b><br>\r\nAzureus<br>\r\nBitTornado<br>\r\n<br>\r\n<b>Window Users:</b><br>\r\nµTorrent<br>\r\nABC<br>\r\n<br>\r\n<b>Mac Users:</b><br>\r\nTomato Torrent<br>\r\nBitRocket (lastest version)<br>\r\nrtorrent<br>\r\n<br>\r\n<b>Linux Users:</b><br>\r\nrtorrent<br>\r\nktorrent<br>\r\ndeluge<br>',1,1,4);
+  (71,'item','Recommended Clients','<b>Cross-Platform:</b><br>\r\nAzureus<br>\r\nBitTornado<br>\r\n<br>\r\n<b>Window Users:</b><br>\r\nВµTorrent<br>\r\nABC<br>\r\n<br>\r\n<b>Mac Users:</b><br>\r\nTomato Torrent<br>\r\nBitRocket (lastest version)<br>\r\nrtorrent<br>\r\n<br>\r\n<b>Linux Users:</b><br>\r\nrtorrent<br>\r\nktorrent<br>\r\ndeluge<br>',1,1,4);
 
 COMMIT;
 
@@ -982,15 +982,15 @@ COMMIT;
 #
 
 INSERT INTO `orbital_blocks` (`bid`, `bkey`, `title`, `content`, `bposition`, `weight`, `active`, `time`, `blockfile`, `view`, `expire`, `action`, `which`) VALUES
-  (1,'','Администрация','<table border=\"0\"><tr>\r\n<td class=\"block\"><a href=\"admincp.php\">Админка</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"users.php\">Список пользователей</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"staffmess.php\">Массовое ЛС</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"ipcheck.php\">Двойники по IP</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"logout.php\">Выйти</a></td>\r\n</tr></table>','r',1,1,'','',2,'0','d','all'),
-  (8,'','Статистика','','c',7,1,'','block-stats.php',0,'0','d','ihome,'),
-  (9,'','Релизы, которым нужны раздающие','','c',6,1,'','block-helpseed.php',0,'0','d','ihome,'),
-  (10,'','Напоминание о правилах','<p align=\"jsutify\">Администрация данного сайта - прирожденные садисты и кровопийцы, которые только и ищут повод помучать и поиздеваться над пользователями, используя для этого самые изощренные пытки. Единственный способ избежать этого - не попадаться нам на глаза, то есть спокойно качать и раздавать, поддерживая свой рейтинг как можно ближе к 1, и не делать глупых комментариев к торрентам. И не говорите, что мы вас не предупреждали! (шутка)</p>','c',1,1,'','',0,'0','d','rules,'),
-  (2,'','Новости','','c',3,1,'','block-news.php',0,'0','d','ihome,'),
-  (3,'','Пользователи','','r',2,1,'','block-online.php',0,'0','d','all'),
-  (4,'','Поиск','','r',3,1,'','block-search.php',0,'0','d','all'),
-  (5,'','Опрос','','c',4,1,'','block-polls.php',1,'0','d','ihome,'),
-  (6,'','Релизы','','c',5,1,'','block-releases.php',0,'0','d','ihome,'),
-  (11,'','Загрузка сервера','','c',8,1,'','block-server_load.php',0,'0','d','ihome,');
+  (1,'','РђРґРјРёРЅРёСЃС‚СЂР°С†РёСЏ','<table border=\"0\"><tr>\r\n<td class=\"block\"><a href=\"admincp.php\">РђРґРјРёРЅРєР°</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"users.php\">РЎРїРёСЃРѕРє РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"staffmess.php\">РњР°СЃСЃРѕРІРѕРµ Р›РЎ</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"ipcheck.php\">Р”РІРѕР№РЅРёРєРё РїРѕ IP</a></td>\r\n</tr><tr>\r\n<td class=\"block\"><a href=\"logout.php\">Р’С‹Р№С‚Рё</a></td>\r\n</tr></table>','r',1,1,'','',2,'0','d','all'),
+  (8,'','РЎС‚Р°С‚РёСЃС‚РёРєР°','','c',7,1,'','block-stats.php',0,'0','d','ihome,'),
+  (9,'','Р РµР»РёР·С‹, РєРѕС‚РѕСЂС‹Рј РЅСѓР¶РЅС‹ СЂР°Р·РґР°СЋС‰РёРµ','','c',6,1,'','block-helpseed.php',0,'0','d','ihome,'),
+  (10,'','РќР°РїРѕРјРёРЅР°РЅРёРµ Рѕ РїСЂР°РІРёР»Р°С…','<p align=\"jsutify\">РђРґРјРёРЅРёСЃС‚СЂР°С†РёСЏ РґР°РЅРЅРѕРіРѕ СЃР°Р№С‚Р° - РїСЂРёСЂРѕР¶РґРµРЅРЅС‹Рµ СЃР°РґРёСЃС‚С‹ Рё РєСЂРѕРІРѕРїРёР№С†С‹, РєРѕС‚РѕСЂС‹Рµ С‚РѕР»СЊРєРѕ Рё РёС‰СѓС‚ РїРѕРІРѕРґ РїРѕРјСѓС‡Р°С‚СЊ Рё РїРѕРёР·РґРµРІР°С‚СЊСЃСЏ РЅР°Рґ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏРјРё, РёСЃРїРѕР»СЊР·СѓСЏ РґР»СЏ СЌС‚РѕРіРѕ СЃР°РјС‹Рµ РёР·РѕС‰СЂРµРЅРЅС‹Рµ РїС‹С‚РєРё. Р•РґРёРЅСЃС‚РІРµРЅРЅС‹Р№ СЃРїРѕСЃРѕР± РёР·Р±РµР¶Р°С‚СЊ СЌС‚РѕРіРѕ - РЅРµ РїРѕРїР°РґР°С‚СЊСЃСЏ РЅР°Рј РЅР° РіР»Р°Р·Р°, С‚Рѕ РµСЃС‚СЊ СЃРїРѕРєРѕР№РЅРѕ РєР°С‡Р°С‚СЊ Рё СЂР°Р·РґР°РІР°С‚СЊ, РїРѕРґРґРµСЂР¶РёРІР°СЏ СЃРІРѕР№ СЂРµР№С‚РёРЅРі РєР°Рє РјРѕР¶РЅРѕ Р±Р»РёР¶Рµ Рє 1, Рё РЅРµ РґРµР»Р°С‚СЊ РіР»СѓРїС‹С… РєРѕРјРјРµРЅС‚Р°СЂРёРµРІ Рє С‚РѕСЂСЂРµРЅС‚Р°Рј. Р РЅРµ РіРѕРІРѕСЂРёС‚Рµ, С‡С‚Рѕ РјС‹ РІР°СЃ РЅРµ РїСЂРµРґСѓРїСЂРµР¶РґР°Р»Рё! (С€СѓС‚РєР°)</p>','c',1,1,'','',0,'0','d','rules,'),
+  (2,'','РќРѕРІРѕСЃС‚Рё','','c',3,1,'','block-news.php',0,'0','d','ihome,'),
+  (3,'','РџРѕР»СЊР·РѕРІР°С‚РµР»Рё','','r',2,1,'','block-online.php',0,'0','d','all'),
+  (4,'','РџРѕРёСЃРє','','r',3,1,'','block-search.php',0,'0','d','all'),
+  (5,'','РћРїСЂРѕСЃ','','c',4,1,'','block-polls.php',1,'0','d','ihome,'),
+  (6,'','Р РµР»РёР·С‹','','c',5,1,'','block-releases.php',0,'0','d','ihome,'),
+  (11,'','Р—Р°РіСЂСѓР·РєР° СЃРµСЂРІРµСЂР°','','c',8,1,'','block-server_load.php',0,'0','d','ihome,');
 
 COMMIT;

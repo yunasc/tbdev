@@ -30,7 +30,7 @@
 if(!defined('IN_TRACKER') && !defined('IN_ANNOUNCE'))
   die("Hacking attempt!");
 
-ini_set('default_charset', 'Windows-1251');
+ini_set('default_charset', 'UTF-8');
 
 if (!function_exists("htmlspecialchars_uni")) {
 	function htmlspecialchars_uni($message) {
@@ -58,9 +58,9 @@ $BASEURL = $DEFAULTBASEURL;
 $announce_urls = array();
 $announce_urls[] = "$DEFAULTBASEURL/announce.php";
 
-// После смены этих двух параметров всем пользователям надо будет ввести логин пароль
-define ('COOKIE_UID', 'uid'); // Имя куки для userid
-define ('COOKIE_PASSHASH', 'pass'); // Имя куки для пароля
+// РџРѕСЃР»Рµ СЃРјРµРЅС‹ СЌС‚РёС… РґРІСѓС… РїР°СЂР°РјРµС‚СЂРѕРІ РІСЃРµРј РїРѕР»СЊР·РѕРІР°С‚РµР»СЏРј РЅР°РґРѕ Р±СѓРґРµС‚ РІРІРµСЃС‚Рё Р»РѕРіРёРЅ РїР°СЂРѕР»СЊ
+define ('COOKIE_UID', 'uid'); // РРјСЏ РєСѓРєРё РґР»СЏ userid
+define ('COOKIE_PASSHASH', 'pass'); // РРјСЏ РєСѓРєРё РґР»СЏ РїР°СЂРѕР»СЏ
 
 // DEFINE TRACKER GROUPS
 define ("UC_USER", 0);

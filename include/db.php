@@ -1,6 +1,6 @@
 <?php
 
-function db_open($host, $user, $password, $database, $charset = 'cp1251', $port = null) {
+function db_open($host, $user, $password, $database, $charset = 'utf8mb4', $port = null) {
     mysqli_report(MYSQLI_REPORT_OFF);
     $socket = null;
     if (str_starts_with($host, 'localhost:/')) {
@@ -20,7 +20,7 @@ function db_open($host, $user, $password, $database, $charset = 'cp1251', $port 
     return $connection;
 }
 
-function db_connect($host, $user, $password, $database, $charset = 'cp1251') {
+function db_connect($host, $user, $password, $database, $charset = 'utf8mb4') {
     $connection = db_open($host, $user, $password, $database, $charset);
     if (!$connection)
         return false;
