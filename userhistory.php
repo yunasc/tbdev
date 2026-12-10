@@ -115,7 +115,7 @@ if ($action == "viewcomments")
 	  $torrent = $arr["name"];
 
     // make sure the line doesn't wrap
-	  if (strlen($torrent) > 55) $torrent = substr($torrent,0,52) . "...";
+	  if (mb_strlen($torrent, 'UTF-8') > 55) $torrent = mb_substr($torrent, 0, 52, 'UTF-8') . "...";
 
 	  $torrentid = $arr["t_id"];
 

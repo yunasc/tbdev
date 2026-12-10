@@ -55,8 +55,8 @@ if (isset($_GET['cat']) && is_string($_GET['cat'])) {
 }
 
 // start the RSS feed output
-header("Content-Type: application/xml; charset=Windows-1251");
-print("<?xml version=\"1.0\" encoding=\"Windows-1251\" ?>\n<rss version=\"0.91\">\n<channel>\n" .
+header("Content-Type: application/xml; charset=UTF-8");
+print("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<rss version=\"0.91\">\n<channel>\n" .
 "<title>" . $SITENAME . "</title>\n<link>" . $DEFAULTBASEURL . "</link>\n<description>" . $DESCR . "</description>\n" .
 "<language>en-usde</language>\n<copyright>Copyright © 2006 " . $SITENAME . "</copyright>\n<webMaster>" . $SITEEMAIL . "</webMaster>\n" .
 "<image><title><![CDATA[" . $SITENAME . "]]></title>\n<url>" . $DEFAULTBASEURL . "/favicon.gif</url>\n<link>" . $DEFAULTBASEURL . "</link>\n" .

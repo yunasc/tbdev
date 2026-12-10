@@ -474,7 +474,7 @@ if ($row["type"] == "multi") {
 		$subres = sql_query("SELECT * FROM files WHERE torrent = $id ORDER BY id");
 		$s.="<tr><td class=colhead>{$tracker_lang['path']}</td><td class=colhead align=right>{$tracker_lang['size']}</td></tr>\n";
 		while ($subrow = mysqli_fetch_array($subres)) {
-			$s .= "<tr><td>".htmlspecialchars_uni(mb_check_encoding($subrow["filename"], 'UTF-8') ? (@iconv('utf-8', 'windows-1251', $subrow["filename"]) ?: $subrow["filename"]) : $subrow["filename"])."</td><td align=\"right\">" . mksize($subrow["size"]) . "</td></tr>\n";
+			$s .= "<tr><td>".htmlspecialchars_uni($subrow["filename"])."</td><td align=\"right\">" . mksize($subrow["size"]) . "</td></tr>\n";
 		}
 
 		$s .= "</table>\n";

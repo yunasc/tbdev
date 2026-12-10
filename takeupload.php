@@ -113,9 +113,10 @@ if (!$description)
 //SEO mods
 
 $info = $dict['info'];
-list($dname, $plen, $pieces, $totallen) = array($info['name'], $info['piece length'], $info['pieces'], $info['length'] ?? null);
+list($dname, $plen, $pieces, $totallen) = array($info['name.utf-8'] ?? $info['name'], $info['piece length'], $info['pieces'], $info['length'] ?? null);
 if (!is_string($dname) || !is_string($pieces))
     bark('invalid torrent metadata');
+$dname = torrent_display_name($dname);
 if (isset($totallen) && (!is_int($totallen) || $totallen < 0))
 	bark('invalid file length');
 
@@ -141,7 +142,7 @@ if (isset($totallen)) {
 		bark("no files");
 	$totallen = 0;
 	foreach ($flist as $fn) {
-		list($ll, $ff) = array($fn['length'], $fn['path']);
+		list($ll, $ff) = array($fn['length'], $fn['path.utf-8'] ?? $fn['path']);
 		if (!is_int($ll) || $ll < 0 || !is_array($ff))
 			bark('invalid file length or path');
 		$totallen += $ll;
@@ -149,7 +150,9 @@ if (isset($totallen)) {
 			bark('invalid total length');
 		$ffa = array();
 		foreach ($ff as $ffe) {
-			$ffa[] = $ffe;
+			if (!is_string($ffe))
+				bark('invalid file path');
+			$ffa[] = torrent_display_name($ffe);
 		}
 		if (!count($ffa))
 			bark("filename error");

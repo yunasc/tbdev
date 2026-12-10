@@ -32,7 +32,7 @@ loggedinorreturn();
 
 header ("Content-Type: text/html; charset=" . $tracker_lang['language_charset']);
 
-if (is_string($_GET['q'] ?? null) && strlen($_GET['q']) > 3) {
+if (is_string($_GET['q'] ?? null) && mb_strlen($_GET['q'], 'UTF-8') > 3) {
 	$q = str_replace(" ",".",sqlesc("%".$_GET['q']."%"));
 	$q2 = str_replace("."," ",sqlesc("%".$_GET['q']."%"));
 	$result = db_query("SELECT name FROM torrents WHERE name LIKE {$q} OR name LIKE {$q2} ORDER BY id DESC LIMIT 0,10;");

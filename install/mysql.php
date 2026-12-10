@@ -170,7 +170,7 @@ class mysql {
 ///////////////////////////////////////////////////////////////////////////////////
     function __connect($host, $user, $passwd, $dbname=null)
     {
-        return db_open($host, $user, $passwd, $dbname, $this->_charset ?: 'cp1251');
+        return db_open($host, $user, $passwd, $dbname, $this->_charset ?: 'utf8mb4');
     }
     ///////////////////////////////////////////////////////////////////////////////
     function __select_db($db_name, $link)
@@ -557,7 +557,7 @@ class mysql {
         ///////////////////////////////////////////////////////////////////////////////
 
         if (!$this->_db_link) {
-            $link = db_open($this->_db_host, $this->_db_user, $this->_db_password, null, $this->_charset ?: 'cp1251', (int) $this->_db_port);
+            $link = db_open($this->_db_host, $this->_db_user, $this->_db_password, null, $this->_charset ?: 'utf8mb4', (int) $this->_db_port);
             if ($link) {
                 $this->_db_link = $link;
             } else {

@@ -32,8 +32,9 @@ dbconn();
 
 loggedinorreturn();
 
-$search = trim($_GET['search']);
-$class = $_GET['class'];
+$q = $pagemenu = $browsemenu = $letter = '';
+$search = trim($_GET['search'] ?? '');
+$class = $_GET['class'] ?? '';
 if ($class == '-' || !is_valid_user_class($class))
 	$class = '';
 
@@ -42,8 +43,8 @@ if ($search != '' || $class) {
 	if ($search)
 		$q = "search=" . htmlspecialchars_uni($search);
 } else {
-	$letter = trim($_GET["letter"]);
-	if (strlen($letter) > 1)
+	$letter = trim($_GET["letter"] ?? "");
+	if (!mb_check_encoding($letter, 'UTF-8') || mb_strlen($letter, 'UTF-8') > 1)
 		die;
 
 /*	if ($letter != "" && strpos("abcdefghijklmnopqrstuvwxyz", $letter) === false)
@@ -101,10 +102,9 @@ print("</p>\n");
 print("<p>\n");
 
 $russian_letters = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"; // Да, Я догадываюсь что слова не могут начинатся с ьъы, но Юзернеймы могут!
-$russian_upperscase_letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-foreach (str_split($russian_letters) as $key => $l)
+foreach (mb_str_split($russian_letters, 1, 'UTF-8') as $l)
 {
-$L = $russian_upperscase_letters[$key];
+$L = mb_strtoupper($l, 'UTF-8');
 if ($l == $letter)
 print("<b>$L</b>\n");
 else
@@ -114,7 +114,7 @@ print("<a href=\"users.php?letter=$l\"><b>$L</b></a>\n");
 print("</p>\n");
 
 $q .= ($q ? "&amp;" : "");
-$page = $_GET['page'];
+$page = $_GET['page'] ?? 1;
 $perpage = 100;
 
 $res = sql_query("SELECT COUNT(*) FROM users WHERE $query") or sqlerr(__FILE__, __LINE__);
@@ -183,7 +183,7 @@ else
 if ($arr["gender"] == "1") $gender = "<img src=\"".$pic_base_url."/male.gif\" alt=\"Парень\" style=\"margin-left: 4pt\">";
 elseif ($arr["gender"] == "2") $gender = "<img src=\"".$pic_base_url."/female.gif\" alt=\"Девушка\" style=\"margin-left: 4pt\">";
 
-print("<tr><td align=\"left\"><a href=\"userdetails.php?id=$arr[id]\"><b>".get_user_class_color($arr["class"], $arr["username"])."</b></a>" .($arr["donated"] > 0 ? "<img src=\"pic/star.gif\" border=\"0\" alt=\"Donor\">" : "")."</td>" .
+print("<tr><td align=\"left\"><a href=\"userdetails.php?id=$arr[id]\"><b>".get_user_class_color($arr["class"], $arr["username"])."</b></a>" .(($arr["donated"] ?? 0) > 0 ? "<img src=\"pic/star.gif\" border=\"0\" alt=\"Donor\">" : "")."</td>" .
 "<td>$arr[added]</td><td>$arr[last_access]</td><td>$ratio</td><td>$gender</td>".
 "<td align=\"left\">" . get_user_class_name($arr["class"]) . "</td>$country</tr>\n");
 }

@@ -70,7 +70,7 @@ $ip = getip();
 if ($num[0] > 0 && $row["ip"] != $ip && $row["ip"])
 	bark("Этот пользователь на данный момент активен с другого IP. Вход невозможен.");
 
-// Upgrade legacy hashes when the password fits bcrypt's input limits.
+// Upgrade legacy hashes when the UTF-8 password fits bcrypt's input limits.
 if (strlen($matched_password) <= 72 && !str_contains($matched_password, "\0") &&
     (!str_starts_with($row['passhash'], '$2y$') || !password_verify($matched_password, $row['passhash']))) {
 	$row['passhash'] = make_password_hash($matched_password);

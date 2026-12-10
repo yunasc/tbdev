@@ -95,7 +95,7 @@ header ("Pragma: no-cache");
 header ("Accept-Ranges: bytes");
 header ("Connection: close");
 header ("Content-Transfer-Encoding: binary");
-header('Content-Disposition: attachment; filename="' . str_replace('"', '', $name) . '"');
+header("Content-Disposition: attachment; filename=\"download.torrent\"; filename*=UTF-8''" . rawurlencode($name));
 header ("Content-Type: application/x-bittorrent");
 ob_implicit_flush(true);
 

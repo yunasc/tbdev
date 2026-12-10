@@ -125,6 +125,13 @@ function select_theme() {
 	return $theme;
 }
 
+// The metainfo stays binary. Convert only copies of its names that go into SQL or HTML.
+function torrent_display_name($name) {
+    if (mb_check_encoding($name, 'UTF-8'))
+        return $name;
+    return mb_convert_encoding($name, 'UTF-8', 'Windows-1251');
+}
+
 function local_user() {
 	return $_SERVER["SERVER_ADDR"] == $_SERVER["REMOTE_ADDR"];
 }
@@ -499,7 +506,7 @@ function sent_mail($to,$fromname,$fromemail,$subject,$body,$multiple=false,$mult
 	$headers .= "Message-ID: <$mid.thesystem@$name>".$eol;
 	$headers .= "X-Mailer: PHP v".phpversion().$eol;
     $headers .= "MIME-Version: 1.0".$eol;
-    $headers .= "Content-type: text/plain; charset=Windows-1251".$eol;
+    $headers .= "Content-type: text/plain; charset=UTF-8".$eol;
     $headers .= "X-Sender: PHP".$eol;
     if ($multiple)
     	$headers .= "Bcc: $multiplemail.$eol";
@@ -510,7 +517,7 @@ function sent_mail($to,$fromname,$fromemail,$subject,$body,$multiple=false,$mult
 			ini_set('sendmail_from', $smtp_from);
 		}
 
-		@mail($to, mb_encode_mimeheader($subject, 'Windows-1251'), $body, $headers) or $result = false;
+		@mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers) or $result = false;
 
 		ini_restore('SMTP');
 		ini_restore('smtp_port');
@@ -689,6 +696,16 @@ function matching_password($password, $secret, $hash) {
     $candidates = array_unique([$password, trim($password)]);
     foreach ($candidates as $candidate) {
         if (password_matches_exact($candidate, $secret, $hash))
+            return $candidate;
+    }
+    foreach ($candidates as $candidate) {
+        // Password hashes created with the old form may contain CP1251 bytes.
+        if (!mb_check_encoding($candidate, 'UTF-8'))
+            continue;
+        $legacy = @iconv('UTF-8', 'Windows-1251', $candidate);
+        if ($legacy !== false && $legacy !== $candidate &&
+            iconv('Windows-1251', 'UTF-8', $legacy) === $candidate &&
+            password_matches_exact($legacy, $secret, $hash))
             return $candidate;
     }
     return null;

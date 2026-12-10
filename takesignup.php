@@ -67,19 +67,7 @@ function bark($msg) {
 }
 
 function validusername($username) {
-    // Must rework as regular expressions
-    if ($username == "")
-        return false;
-
-    // The following characters are allowed in user names
-    $allowedchars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_".
-                    "абвгдеёжзиклмнопрстуфхшщэюяьъАБВГДЕЁЖЗИКЛМНОПРСТУФХШЩЭЮЯЬЪ";
-
-    for ($i = 0; $i < strlen($username); ++$i)
-        if (strpos($allowedchars, $username[$i]) === false)
-            return false;
-
-    return true;
+    return is_string($username) && preg_match('/\A[a-zA-Z0-9_абвгдеёжзиклмнопрстуфхшщэюяьъАБВГДЕЁЖЗИКЛМНОПРСТУФХШЩЭЮЯЬЪ]+\z/u', $username);
 }
 
 $gender = $_POST["gender"];
@@ -90,27 +78,27 @@ $month = $_POST["month"];
 $day = $_POST["day"];
 
 $icq = unesc($_POST["icq"]);
-if (strlen($icq) > 10)
+if (mb_strlen($icq, 'UTF-8') > 10)
     bark("Жаль, Номер icq слишком длинный (Макс - 10)");
 
 $msn = unesc($_POST["msn"]);
-if (strlen($msn) > 30)
+if (mb_strlen($msn, 'UTF-8') > 30)
     bark("Жаль, Ваш msn слишком длинный (Макс - 30)");
 
 $aim = unesc($_POST["aim"]);
-if (strlen($aim) > 30)
+if (mb_strlen($aim, 'UTF-8') > 30)
     bark("Жаль, Ваш aim слишком длинный (Макс - 30)");
 
 $yahoo = unesc($_POST["yahoo"]);
-if (strlen($yahoo) > 30)
+if (mb_strlen($yahoo, 'UTF-8') > 30)
     bark("Жаль, Ваш yahoo слишком длинный (Макс - 30)");
 
 $mirc = unesc($_POST["mirc"]);
-if (strlen($mirc) > 30)
+if (mb_strlen($mirc, 'UTF-8') > 30)
     bark("Жаль, Ваш mirc слишком длинный (Макс - 30)");
 
 $skype = unesc($_POST["skype"]);
-if (strlen($skype) > 20)
+if (mb_strlen($skype, 'UTF-8') > 20)
     bark("Жаль, Ваш skype слишком длинный (Макс - 20)");
 
 $email = trim(strtolower($email));
@@ -118,17 +106,17 @@ $email = trim(strtolower($email));
 if (empty($wantusername) || empty($wantpassword) || empty($email) || empty($gender) || empty($country))
     bark("Все поля обязательны для заполнения.");
 
-if (strlen($wantusername) > 12)
+if (mb_strlen($wantusername, 'UTF-8') > 12)
     bark("Извините, имя пользователя слишком длинное (максимум 12 символов)");
 
 if ($wantpassword != $passagain)
     bark("Пароли не совпадают! Похоже вы ошиблись. Попробуйте еще.");
 
-if (strlen($wantpassword) < 6)
+if (mb_strlen($wantpassword, 'UTF-8') < 6)
     bark("Извините, пароль слишком коротки (минимум 6 символов)");
 
-if (strlen($wantpassword) > 40)
-    bark("Извините, пароль слишком длинный (максимум 40 символов)");
+if (mb_strlen($wantpassword, 'UTF-8') > 40 || strlen($wantpassword) > 72)
+    bark("Извините, пароль слишком длинный (максимум 40 символов и 72 байта в UTF-8)");
 
 if ($wantpassword == $wantusername)
     bark("Извините, пароль не может быть такой-же как имя пользователя.");

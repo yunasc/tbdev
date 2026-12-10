@@ -63,8 +63,8 @@ function display_date_time($timestamp = 0, $tzoffset = 0) {
 }
 
 function cut_text($txt, $car) {
-	while (strlen($txt) > $car) {
-		return substr($txt, 0, $car) . "...";
+	if (mb_strlen($txt, 'UTF-8') > $car) {
+		return mb_substr($txt, 0, $car, 'UTF-8') . "...";
 	}
 	return $txt;
 }
@@ -861,7 +861,7 @@ function code_nobb($matches) {
 }
 
 function parsed_comment_hash($text) {
-	return md5('v3:' . $text); // bump whenever format_comment()/htmlspecialchars_uni() output changes
+	return md5('v4:' . $text); // bump whenever format_comment()/htmlspecialchars_uni() output changes
 }
 
 function format_comment($text, $strip_html = true) {
@@ -886,9 +886,9 @@ function format_comment($text, $strip_html = true) {
 	$html[] = "<img class=\"linked-image\" src=\"\\1\" border=\"0\" alt=\"\\1\" title=\"\\1\" />";
 	$bb[] = "#\[img=([a-zA-Z]+)\](?=https?://)([^?](?:[^\[]+|\[(?!url))*?)\[/img\]#is";
 	$html[] = "<img class=\"linked-image\" src=\"\\2\" align=\"\\1\" border=\"0\" alt=\"\\2\" title=\"\\2\" />";
-	$bb[] = "#\[img\ alt=([a-zA-Zа-яА-Я0-9\_\-\. ]+)\](?=https?://)([^?](?:[^\[]+|\[(?!url))*?)\[/img\]#is";
+	$bb[] = "#\[img\ alt=([a-zA-Zа-яА-Я0-9\_\-\. ]+)\](?=https?://)([^?](?:[^\[]+|\[(?!url))*?)\[/img\]#isu";
 	$html[] = "<img class=\"linked-image\" src=\"\\2\" align=\"\\1\" border=\"0\" alt=\"\\1\" title=\"\\1\" />";
-	$bb[] = "#\[img=([a-zA-Z]+) alt=([a-zA-Zа-яА-Я0-9\_\-\. ]+)\](?=https?://)([^?](?:[^\[]+|\[(?!url))*?)\[/img\]#is";
+	$bb[] = "#\[img=([a-zA-Z]+) alt=([a-zA-Zа-яА-Я0-9\_\-\. ]+)\](?=https?://)([^?](?:[^\[]+|\[(?!url))*?)\[/img\]#isu";
 	$html[] = "<img class=\"linked-image\" src=\"\\3\" align=\"\\1\" border=\"0\" alt=\"\\2\" title=\"\\2\" />";
 	$bb[] = "#\[kp=([0-9]+)\]#is";
 	$html[] = "<a href=\"http://www.kinopoisk.ru/level/1/film/\\1/\" rel=\"nofollow\"><img src=\"http://www.kinopoisk.ru/rating/\\1.gif/\" alt=\"Кинопоиск\" title=\"Кинопоиск\" border=\"0\" /></a>";

@@ -50,8 +50,8 @@ $updateset = array();
 $changedemail = 0;
 
 if ($chpassword != "") {
-	if (strlen($chpassword) > 40)
-		bark("Извините, ваш пароль слишком длинный (максимум 40 символов)");
+	if (mb_strlen($chpassword, 'UTF-8') > 40 || strlen($chpassword) > 72)
+		bark("Извините, ваш пароль слишком длинный (максимум 40 символов и 72 байта в UTF-8)");
 	if ($chpassword != $passagain)
 		bark("Пароли не совпадают. Попробуйте еще раз.");
     if (!password_matches($oldpassword, $CURUSER["secret"], $CURUSER["passhash"]))
@@ -129,32 +129,32 @@ $updateset[] = "language = " . sqlesc($language);
 //$dst = ($_POST["dst"] != "" ? "yes" : "no");
 
 $icq = (int) unesc($_POST["icq"]);
-if (strlen($icq) > 10)
+if (mb_strlen($icq, 'UTF-8') > 10)
     bark("Жаль, Номер icq слишком длинный  (Макс - 10)");
 $updateset[] = "icq = " . sqlesc($icq);
 
 $msn = unesc($_POST["msn"]);
-if (strlen($msn) > 30)
+if (mb_strlen($msn, 'UTF-8') > 30)
     bark("Жаль, Ваш msn слишком длинный  (Макс - 30)");
 $updateset[] = "msn = " . sqlesc($msn);
 
 $aim = unesc($_POST["aim"]);
-if (strlen($aim) > 30)
+if (mb_strlen($aim, 'UTF-8') > 30)
     bark("Жаль, Ваш aim слишком длинный  (Макс - 30)");
 $updateset[] = "aim = " . sqlesc($aim);
 
 $yahoo = unesc($_POST["yahoo"]);
-if (strlen($yahoo) > 30)
+if (mb_strlen($yahoo, 'UTF-8') > 30)
     bark("Жаль, Ваш yahoo слишком длинный  (Макс - 30)");
 $updateset[] = "yahoo = " . sqlesc($yahoo);
 
 $mirc = unesc($_POST["mirc"]);
-if (strlen($mirc) > 30)
+if (mb_strlen($mirc, 'UTF-8') > 30)
     bark("Жаль, Ваш mirc слишком длинный  (Макс - 30)");
 $updateset[] = "mirc = " . sqlesc($mirc);
 
 $skype = unesc($_POST["skype"]);
-if (strlen($skype) > 20)
+if (mb_strlen($skype, 'UTF-8') > 20)
     bark("Жаль, Ваш skype слишком длинный  (Макс - 20)");
 $updateset[] = "skype = " . sqlesc($skype);
 

@@ -30,7 +30,7 @@
 if(!defined('IN_TRACKER') && !defined('IN_ANNOUNCE'))
   die("Hacking attempt!");
 
-ini_set('default_charset', 'Windows-1251');
+ini_set('default_charset', 'UTF-8');
 
 if (!function_exists("htmlspecialchars_uni")) {
 	function htmlspecialchars_uni($message) {
